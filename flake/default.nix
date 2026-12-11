@@ -16,6 +16,7 @@
     ./pkgs.nix
     ./topology.nix
     ./treefmt.nix
+    ../tests/den/flake-parts.nix
   ];
 
   feltnerm = {
