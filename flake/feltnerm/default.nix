@@ -295,7 +295,7 @@ let
           }
 
           # default modules
-          inputs.agenix.homeModules.default
+          inputs.agenix.homeManagerModules.default
         ]
         ++ userConfig.modules;
       }
