@@ -51,9 +51,6 @@
     # Bluetooth via module
     feltnerm.bluetooth.enable = true;
 
-    # Kanata via module
-    feltnerm.kanata.enable = true;
-
     # Notes for future fine-tuning:
     # - Hyprland HiDPI scaling: set monitor scale in home-manager (e.g., 2.0 or 1.5)
     # - Function keys behavior: adjust hid_apple.fnmode via kernelParams

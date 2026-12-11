@@ -17,13 +17,17 @@ let
 in
 {
   den.default = {
-    nixos.imports = [
-      ./system.nix
-      ../../modules/nixos
-      inputs.stylix.nixosModules.stylix
-      inputs.agenix.nixosModules.default
-      inputs.nix-topology.nixosModules.default
-    ];
+    nixos = {
+      imports = [
+        ./system.nix
+        ../../modules/nixos
+        inputs.stylix.nixosModules.stylix
+        inputs.agenix.nixosModules.default
+        inputs.nix-topology.nixosModules.default
+      ];
+      # Den hosts select the aspect. The plain module export keeps the legacy option.
+      disabledModules = [ ../../modules/nixos/kanata.nix ];
+    };
     darwin.imports = [
       ./system.nix
       ../../modules/darwin
