@@ -32,6 +32,9 @@
 
     };
 
+    # glances 4.5.7 pulls this in. Remove the exception once nixpkgs ships a fix for CVE-2026-120459.
+    nixpkgs.config.permittedInsecurePackages = [ "python3.14-python-jose-3.5.0" ];
+
     programs = {
       nixvim = _: {
         config = {
