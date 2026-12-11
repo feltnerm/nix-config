@@ -20,14 +20,14 @@ jobs:
         run: nix flake info --show-trace
       - name: show flake
         run: nix flake show --show-trace
+      - name: downstream NixOS smoke test
+        if: runner.os == 'Linux'
+        working-directory: tests/example-flake
+        run: nix flake check --no-update-lock-file --no-write-lock-file
       - name: format
         run: nix fmt
       - name: flake check (all systems)
         run: nix flake check --all-systems --show-trace
-      - name: example flake check (minimal)
-        run: |
-          cd tests/example-flake
-          nix flake check
       - name: flake checker
         uses: DeterminateSystems/flake-checker-action@main
         with:
