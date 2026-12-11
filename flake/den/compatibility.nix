@@ -30,6 +30,8 @@ in
         ../../modules/nixos/kanata.nix
         ../../modules/nixos/laptop.nix
         ../../modules/nixos/bluetooth.nix
+        # The fleet uses native networking options, not this downstream opt-in.
+        ../../modules/nixos/networking.nix
       ];
     };
     darwin.imports = [

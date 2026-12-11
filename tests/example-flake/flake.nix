@@ -94,6 +94,15 @@
                 }
               ];
             };
+            withNetworking = minimal.extendModules {
+              modules = [
+                {
+                  feltnerm.networking.enable = true;
+                  networking.firewall.enable = false;
+                  networking.useDHCP = false;
+                }
+              ];
+            };
           in
           assert !minimal.config.services.kanata.enable;
           assert withKanata.config.services.kanata.enable;
@@ -108,6 +117,11 @@
             withBluetooth.config.hardware.bluetooth.enable && withBluetooth.config.services.blueman.enable;
           assert
             !withBluetooth.config.hardware.bluetooth.powerOnBoot && !withBluetooth.config.services.tlp.enable;
+          assert
+            !minimal.config.feltnerm.networking.enable && !minimal.config.networking.networkmanager.enable;
+          assert withNetworking.config.networking.networkmanager.enable;
+          assert
+            !withNetworking.config.networking.firewall.enable && !withNetworking.config.networking.useDHCP;
           minimal.config.system.build.toplevel;
         example-home =
           let

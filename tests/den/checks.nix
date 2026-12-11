@@ -47,6 +47,22 @@ let
   bluetoothDisabled =
     c: !c.hardware.bluetooth.enable && !c.services.blueman.enable && !(c.systemd.services ? bluetooth);
 
+  networkMatches =
+    name:
+    {
+      networkManager,
+      firewall,
+      dhcp,
+    }:
+    let
+      host = nixosConfigurations.${name};
+      n = host.config.networking;
+    in
+    !(host.options.feltnerm ? networking)
+    && n.networkmanager.enable == networkManager
+    && n.firewall.enable == firewall
+    && n.useDHCP == dhcp;
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -124,6 +140,25 @@ in
         assert markbook.hardware.bluetooth.enable && markbook.hardware.bluetooth.powerOnBoot;
         assert markbook.services.blueman.enable && markbook.systemd.services ? bluetooth;
         assert bluetoothDisabled nixosConfigurations.codemonkey.config && bluetoothDisabled virtmark;
+        assert builtins.all
+          (
+            name:
+            networkMatches name {
+              networkManager = true;
+              firewall = false;
+              dhcp = false;
+            }
+          )
+          [
+            "codemonkey"
+            "markbook"
+          ];
+        assert networkMatches "virtmark" {
+          networkManager = false;
+          firewall = true;
+          dhcp = true;
+        };
+        assert builtins.elem 22 virtmark.networking.firewall.allowedTCPPorts;
         assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
         assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
         assert
