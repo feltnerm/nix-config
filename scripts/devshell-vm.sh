@@ -31,7 +31,7 @@ seed-cloud-init() {
 
 run-vm() {
   local result=${1:-./result}
-  if (( $# > 0 )); then
+  if (($# > 0)); then
     shift
   fi
   local launchers=("$result"/bin/run-*-vm)

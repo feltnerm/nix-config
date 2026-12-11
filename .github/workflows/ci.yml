@@ -1,12 +1,16 @@
 name: ci
 on:
   workflow_call:
+    inputs:
+      check-macos:
+        type: boolean
+        default: false
 
 jobs:
   run-ci:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(inputs.check-macos && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -23,11 +27,14 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: tests/example-flake
         run: nix flake check --no-update-lock-file --no-write-lock-file
-      - name: format
-        run: nix fmt
-      - name: flake check (all systems)
-        run: nix flake check --all-systems --show-trace
+      - name: Flake check (all-system evaluation, native Linux builds)
+        if: runner.os == 'Linux'
+        run: nix flake check --all-systems --no-update-lock-file --no-write-lock-file --show-trace
+      - name: Flake check (native macOS)
+        if: runner.os == 'macOS'
+        run: nix flake check --no-update-lock-file --no-write-lock-file --show-trace
       - name: flake checker
+        if: runner.os == 'Linux'
         uses: DeterminateSystems/flake-checker-action@main
         with:
           fail-mode: true
