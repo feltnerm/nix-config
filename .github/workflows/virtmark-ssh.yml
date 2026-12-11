@@ -1,0 +1,13 @@
+name: virtmark boot and SSH
+
+on:
+  workflow_dispatch:
+
+jobs:
+  virtmark-ssh:
+    name: Build and smoke-test virtmark
+    uses: ./.github/workflows/vm-build.yml
+    with:
+      host: virtmark
+      format: vm
+      smoke-test: true

@@ -34,3 +34,23 @@ QEMU_NET_OPTS=hostfwd=tcp:127.0.0.1:2222-:22 run-vm ./result -cdrom seed.iso
 ```
 
 After the guest starts, connect from another terminal with `ssh -p 2222 mark@localhost`.
+
+## Boot and SSH smoke test
+
+VM CI runs the smoke test after building `virtmark` on pull requests that
+change Nix inputs or configuration, the VM helpers, or the smoke test. You can
+also run it on demand from the `virtmark boot and SSH` workflow. It boots the
+`vm` target with a fresh disk and an ephemeral cloud-init SSH key, logs in as
+`mark`, and saves the guest console on failure. Main-branch VM CI remains
+build-only, and the smoke test does not cover `vmWithBootLoader`.
+
+To run the same test locally on Linux:
+
+```sh
+nix build --no-update-lock-file --no-write-lock-file .#nixosConfigurations.virtmark.config.system.build.vm
+nix develop --no-update-lock-file --no-write-lock-file .#vm -c \
+  bash tests/virtmark-ssh.sh ./result /tmp/virtmark-console.log
+```
+
+The test forwards SSH on loopback port `2222`. Set `VIRTMARK_SSH_PORT` if that
+port is already in use.

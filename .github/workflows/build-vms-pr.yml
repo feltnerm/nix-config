@@ -8,17 +8,23 @@ on:
       - '**/*.nix'
       - 'flake.nix'
       - 'flake.lock'
+      - 'scripts/cloud-init-seed.sh'
+      - 'scripts/devshell-vm.sh'
+      - 'tests/virtmark-ssh.sh'
+      - '.github/workflows/build-vms-pr.yml'
+      - '.github/workflows/vm-build.yml'
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   build-vm-fast:
-    name: Build NixOS VM (fast)
+    name: Build and smoke-test virtmark
     uses: ./.github/workflows/vm-build.yml
     with:
       host: virtmark
       format: vm
+      smoke-test: true
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
