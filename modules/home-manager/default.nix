@@ -43,8 +43,8 @@
       with pkgs;
       let
         selfPkgs = {
-          greet = pkgs.callPackage ../../pkgs/greet.nix { };
-          nlsp = pkgs.callPackage ../../pkgs/nlsp.nix { };
+          greet = pkgs.callPackage ../../pkgs/greet/package.nix { };
+          nlsp = pkgs.callPackage ../../pkgs/nlsp/package.nix { };
           screensaver = pkgs.callPackage ../../pkgs/screensaver/package.nix { };
           year-progress = pkgs.callPackage ../../pkgs/year-progress/package.nix { };
           chuckscii = pkgs.callPackage ../../pkgs/chuckscii/package.nix { };
