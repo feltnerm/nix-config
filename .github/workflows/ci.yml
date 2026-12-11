@@ -11,15 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: nixbuild/nix-quick-install-action@v34
-      - uses: nix-community/cache-nix-action@v6
+      - name: Cache Nix store (Linux)
+        # Restoring the macOS snapshot took longer than the checks themselves.
+        if: runner.os == 'Linux'
+        uses: nix-community/cache-nix-action@v6
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
+          primary-key: nix-checks-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
           restore-prefixes-first-match: |
-            nix-${{ runner.os }}-
-      - name: flake info
-        run: nix flake info --show-trace
-      - name: show flake
-        run: nix flake show --show-trace
+            nix-checks-${{ runner.os }}-${{ runner.arch }}-
       - name: downstream NixOS smoke test
         if: runner.os == 'Linux'
         working-directory: tests/example-flake

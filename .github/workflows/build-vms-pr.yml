@@ -25,6 +25,4 @@ jobs:
       host: virtmark
       format: vm
       smoke-test: true
-    secrets:
-      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
