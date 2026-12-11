@@ -5,8 +5,6 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     # Use the repository root as the input under local development
     feltnerm-config.url = "path:../..";
-    home-manager.url = "github:nix-community/home-manager";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -22,10 +20,8 @@
         system = "x86_64-linux";
         modules = [
           feltnerm-config.nixosModules.default
-          {
-            # Minimal system usage: include a tiny host module
-            imports = [ ./hosts/test-nixos ];
-          }
+          { nixpkgs.overlays = [ feltnerm-config.overlays.default ]; }
+          ./hosts/test-nixos
         ];
       };
 

@@ -56,4 +56,5 @@ Verify by-id device paths before running.
 
 ## Notes
 - Keep host README focused on specific quirks/tweaks (hardware, layout, roles)
-- For VMs, ISOs, and LiveCDs, see `docs/vms.md`, `docs/iso.md`, and `docs/livecds.md`
+- Use an [upstream NixOS installer ISO](https://nixos.org/download/#nixos-iso) for hardware installs; this flake does not publish installer images.
+- For virtual machine testing, see the [VM guide](vms.md).

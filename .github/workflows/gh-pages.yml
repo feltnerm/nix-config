@@ -24,9 +24,9 @@ jobs:
       - name: Setup Nix cache
         uses: nix-community/cache-nix-action@v6
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
+          primary-key: nix-pages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
           restore-prefixes-first-match: |
-            nix-${{ runner.os }}-
+            nix-pages-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Build and prepare site content
         run: |

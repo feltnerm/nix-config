@@ -2,7 +2,15 @@ name: checks-main
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      check-macos:
+        description: Also run native macOS checks
+        type: boolean
+        default: false
 
 jobs:
   call-ci:
     uses: ./.github/workflows/ci.yml
+    with:
+      check-macos: ${{ github.event_name == 'push' || inputs.check-macos == true }}

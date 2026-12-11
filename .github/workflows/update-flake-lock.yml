@@ -21,8 +21,3 @@ jobs:
           git-author-email: 'github-actions[bot]@users.noreply.github.com'
           git-committer-name: 'feltnerm-action-bot'
           git-committer-email: 'github-actions[bot]@users.noreply.github.com'
-      - uses: nix-community/cache-nix-action@v6
-        with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          restore-prefixes-first-match: |
-            nix-${{ runner.os }}-

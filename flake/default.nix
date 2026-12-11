@@ -12,11 +12,9 @@
     ./home.nix
     ./overlays.nix
     ./nixos.nix
-    ./nixvim.nix
     ./pkgs.nix
     ./topology.nix
     ./treefmt.nix
-    ./isos.nix
   ];
 
   feltnerm = {
@@ -48,40 +46,14 @@
         };
       };
 
-      wsl = {
-        reddevil = {
-          users = {
-            mark = {
-              home = {
-                modules = [ { feltnerm.theme = lib.mkForce "catppuccin-macchiato"; } ];
-              };
-            };
-          };
-        };
-      };
-
       vms = {
         virtmark = { };
-        virtmark-gui = { };
-      };
-
-      livecds = {
-        livecd = { };
-        livecd-gui = { };
       };
     };
 
     home = {
       users = {
         mark = { };
-      };
-    };
-
-    nixvim = {
-      configs = {
-        feltnerm-nvim = {
-          modules = [ ../modules/home-manager/nixvim.nix ];
-        };
       };
     };
   };

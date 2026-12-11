@@ -7,6 +7,8 @@ on:
       - '**/*.nix'
       - 'flake.nix'
       - 'flake.lock'
+      - '.github/workflows/build-vms-main.yml'
+      - '.github/workflows/vm-build.yml'
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

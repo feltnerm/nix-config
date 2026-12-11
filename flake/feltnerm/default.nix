@@ -237,7 +237,6 @@ let
       [
         inputs.stylix.nixosModules.stylix
         inputs.agenix.nixosModules.default
-        inputs.nixos-generators.nixosModules.all-formats
         inputs.nix-topology.nixosModules.default
       ]
       ++ extra
@@ -295,15 +294,11 @@ let
           }
 
           # default modules
-          inputs.agenix.homeModules.default
+          inputs.agenix.homeManagerModules.default
         ]
         ++ userConfig.modules;
       }
     ) userHomes;
-
-  /**
-        Create nixvim configs
-  */
 in
 {
 
@@ -326,14 +321,6 @@ in
         // (mkNixosSystems config.feltnerm.nixos.vms inputs.self.nixosModules.default
           inputs.self.homeModules.default
           [ inputs.self.nixosModules.vm-base ]
-        )
-        // (mkNixosSystems config.feltnerm.nixos.livecds inputs.self.nixosModules.default
-          inputs.self.homeModules.default
-          [ inputs.self.nixosModules.live-iso ]
-        )
-        // (mkNixosSystems config.feltnerm.nixos.wsl inputs.self.nixosModules.default
-          inputs.self.homeModules.default
-          [ inputs.self.nixosModules.wsl-base ]
         );
     };
 
@@ -346,11 +333,6 @@ in
         legacyPackages.homeConfigurations =
           mkHomeManagerHomes pkgs config.feltnerm.home.users
             inputs.self.homeModules.default;
-
-        # nixvimConfigurations disabled: home-manager nixvim module is not compatible with evalNixvim
-        # nixvimConfigurations =
-        #   mkNixvimConfigs system config.feltnerm.nixvim.configs
-        #     inputs.self.nixvimModules.default;
       };
 
   };

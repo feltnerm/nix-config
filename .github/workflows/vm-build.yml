@@ -11,6 +11,10 @@ on:
         description: VM format to build
         required: true
         type: string
+      smoke-test:
+        description: Boot virtmark and verify cloud-init SSH access (virtmark vm only)
+        type: boolean
+        default: false
     secrets:
       CACHIX_AUTH_TOKEN:
         required: false
@@ -18,48 +22,50 @@ on:
 jobs:
   build-vm:
     name: Build VM
-    runs-on: ubuntu-latest
+    # virtiofsd needs unprivileged user namespaces, restricted by default on Ubuntu 24.04.
+    runs-on: ${{ inputs.smoke-test && 'ubuntu-22.04' || 'ubuntu-latest' }}
+    timeout-minutes: 30
     permissions:
       contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Nix
         uses: nixbuild/nix-quick-install-action@v34
 
-      - name: Setup Nix cache
-        uses: nix-community/cache-nix-action@v6
-        with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          restore-prefixes-first-match: |
-            nix-${{ runner.os }}-
       - name: Set up Cachix (feltnerm)
         uses: cachix/cachix-action@v15
         with:
           name: feltnerm
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-
-      - name: Show flake
-        run: nix flake show
+          authToken: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') && secrets.CACHIX_AUTH_TOKEN || '' }}
+          skipPush: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' || secrets.CACHIX_AUTH_TOKEN == '' }}
 
       - name: Build VM
+        env:
+          HOST: ${{ inputs.host }}
+          FORMAT: ${{ inputs.format }}
         run: |
           set -euxo pipefail
-          HOST="${{ inputs.host }}"
-          FORMAT="${{ inputs.format }}"
           case "$FORMAT" in
-            vm|vmWithBootLoader|vmWithDisko)
-              nix build .#nixosConfigurations."$HOST".config.system.build."$FORMAT"
-              ;;
-            iso|qcow)
-              nix build .#nixosConfigurations."$HOST".config.formats."$FORMAT"
-              ;;
-            tarball)
-              nix build .#nixosConfigurations."$HOST".config.system.build.tarball
+            vm|vmWithBootLoader)
+              nix build --no-update-lock-file --no-write-lock-file .#nixosConfigurations."$HOST".config.system.build."$FORMAT"
               ;;
             *)
               echo "Unsupported format: $FORMAT" >&2
               exit 1
               ;;
           esac
+
+      - name: Boot virtmark and verify cloud-init SSH access
+        if: inputs.smoke-test
+        run: |
+          nix develop --no-update-lock-file --no-write-lock-file .#vm -c \
+            bash tests/virtmark-ssh.sh ./result "$RUNNER_TEMP/virtmark-console.log"
+
+      - name: Upload guest console on smoke test failure
+        if: ${{ failure() && inputs.smoke-test }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtmark-console
+          path: ${{ runner.temp }}/virtmark-console.log
+          if-no-files-found: ignore

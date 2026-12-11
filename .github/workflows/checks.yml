@@ -4,6 +4,10 @@ on:
     branches: [ main ]
     types: [ opened, synchronize, reopened ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   call-ci:
     uses: ./.github/workflows/ci.yml

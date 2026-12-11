@@ -2,8 +2,7 @@
 # Helper functions for the feltnerm VM devshell
 
 # build-vm <host> <output>
-# output: one of system build targets (vm, vmWithBootLoader, vmWithDisko)
-#         or format targets (iso, qcow, vmware, virtualbox, etc.)
+# output: vm or vmWithBootLoader
 build-vm() {
   local host=${1:-}
   local output=${2:-}
@@ -11,36 +10,19 @@ build-vm() {
     echo "Usage: build-vm <host> <output>" >&2
     echo "Examples:" >&2
     echo "  build-vm virtmark vmWithBootLoader" >&2
-    echo "  build-vm virtmark-gui qcow" >&2
-    echo "  build-vm codemonkey iso" >&2
+    echo "  build-vm virtmark vm" >&2
     return 1
   fi
 
-  # Validate host exists in flake
-  if ! nix eval ".#nixosConfigurations.$host" >/dev/null 2>&1; then
-    echo "Unknown host: $host" >&2
-    echo "Hint: check available hosts via 'nix flake show' under nixosConfigurations." >&2
-    return 2
-  fi
-
-  # Determine target path and validate output attr exists
-  local attr
   case "$output" in
-  vm | vmWithBootLoader | vmWithDisko)
-    attr="nixosConfigurations.$host.config.system.build.$output"
+  vm | vmWithBootLoader)
+    nix build ".#nixosConfigurations.$host.config.system.build.$output"
     ;;
   *)
-    attr="nixosConfigurations.$host.config.formats.$output"
+    echo "Unsupported VM output '$output'; use vm or vmWithBootLoader." >&2
+    return 2
     ;;
   esac
-
-  if ! nix eval ".#$attr" >/dev/null 2>&1; then
-    echo "Unknown output '$output' for host '$host'" >&2
-    echo "Try one of: vm, vmWithBootLoader, vmWithDisko, iso, qcow (and other nixos-generators formats)" >&2
-    return 3
-  fi
-
-  nix build ".#$attr"
 }
 
 seed-cloud-init() {
@@ -48,5 +30,14 @@ seed-cloud-init() {
 }
 
 run-vm() {
-  scripts/qemu-run.sh "${1:-./result}" --memory "${VM_MEMORY:-4096}" --cpus "${VM_CPUS:-2}"
+  local result=${1:-./result}
+  if (($# > 0)); then
+    shift
+  fi
+  local launchers=("$result"/bin/run-*-vm)
+  if [[ ${#launchers[@]} -ne 1 || ! -x ${launchers[0]:-} ]]; then
+    echo "Expected one executable VM launcher under $result/bin; build a VM first." >&2
+    return 1
+  fi
+  "${launchers[0]}" "$@"
 }

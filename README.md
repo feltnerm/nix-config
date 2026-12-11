@@ -37,7 +37,7 @@ nix build .#<pkg>
 
 ## VM Development
 
-See `docs/vm-development.md` for detailed VM build/run instructions.
+See the [VM guide](docs/vms.md) for detailed VM build/run instructions.
 
 ## Inspiration
 
