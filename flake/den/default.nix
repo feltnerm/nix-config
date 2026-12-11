@@ -6,6 +6,7 @@
     ./compatibility.nix
     ./conventions.nix
     ./kanata.nix
+    ./laptop.nix
   ];
 
   # Den also supplies flake-parts' `systems`. Define the list here only.

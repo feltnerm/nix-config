@@ -36,6 +36,14 @@ let
     && k.extraDefCfg == "process-unmapped-keys yes"
     && lib.hasInfix "(deflayer symbols" k.config;
 
+  markbook = nixosConfigurations.markbook.config;
+  laptopDisabled =
+    c:
+    !c.services.tlp.enable
+    && !c.services.thermald.enable
+    && !(c.systemd.services ? tlp)
+    && !(c.systemd.services ? thermald);
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -103,6 +111,13 @@ in
         assert kanataMatches "codemonkey" "K3";
         assert kanataMatches "markbook" "K2";
         assert !virtmark.services.kanata.enable && !(virtmark.systemd.services ? kanata-internalKeyboard);
+        assert markbook.services.tlp.enable && markbook.services.thermald.enable;
+        assert markbook.systemd.services ? tlp && markbook.systemd.services ? thermald;
+        assert markbook.services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC == "performance";
+        assert markbook.services.tlp.settings.CPU_SCALING_GOVERNOR_ON_BAT == "powersave";
+        assert markbook.services.tlp.settings.CPU_ENERGY_PERF_POLICY_ON_AC == "performance";
+        assert markbook.services.tlp.settings.CPU_ENERGY_PERF_POLICY_ON_BAT == "power";
+        assert laptopDisabled nixosConfigurations.codemonkey.config && laptopDisabled virtmark;
         assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
         assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
         assert

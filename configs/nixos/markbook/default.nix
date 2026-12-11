@@ -45,9 +45,6 @@
     # GUI via module
     feltnerm.gui.enable = true;
 
-    # Laptop power management via module
-    feltnerm.laptop.enable = true;
-
     # Bluetooth via module
     feltnerm.bluetooth.enable = true;
 

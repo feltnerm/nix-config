@@ -80,11 +80,21 @@
           let
             minimal = self.nixosConfigurations.test-minimal;
             withKanata = minimal.extendModules { modules = [ { feltnerm.kanata.enable = true; } ]; };
+            withLaptop = minimal.extendModules {
+              modules = [
+                { feltnerm.laptop.enable = true; }
+                { services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC = "powersave"; }
+              ];
+            };
           in
           assert !minimal.config.services.kanata.enable;
           assert withKanata.config.services.kanata.enable;
           assert nixpkgs.lib.hasInfix "(deflayer symbols"
             withKanata.config.services.kanata.keyboards.internalKeyboard.config;
+          assert !minimal.config.services.tlp.enable && !minimal.config.services.thermald.enable;
+          assert withLaptop.config.services.tlp.enable && withLaptop.config.services.thermald.enable;
+          assert withLaptop.config.services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC == "powersave";
+          assert !withLaptop.config.services.blueman.enable;
           minimal.config.system.build.toplevel;
         example-home =
           let

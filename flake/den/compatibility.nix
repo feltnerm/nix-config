@@ -25,8 +25,11 @@ in
         inputs.agenix.nixosModules.default
         inputs.nix-topology.nixosModules.default
       ];
-      # Den hosts select the aspect. The plain module export keeps the legacy option.
-      disabledModules = [ ../../modules/nixos/kanata.nix ];
+      # Den hosts select aspects. The plain module export keeps the legacy options.
+      disabledModules = [
+        ../../modules/nixos/kanata.nix
+        ../../modules/nixos/laptop.nix
+      ];
     };
     darwin.imports = [
       ./system.nix
