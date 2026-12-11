@@ -164,6 +164,22 @@
         "type": "github"
       }
     },
+    "den": {
+      "locked": {
+        "lastModified": 1796967191,
+        "narHash": "sha256-H4BaikmDCUF7RIGjeP88sNuxS3vepFL3RQc3ush2th8=",
+        "owner": "denful",
+        "repo": "den",
+        "rev": "77802391d488bf01bf36b1710ac7f62fc180e476",
+        "type": "github"
+      },
+      "original": {
+        "owner": "denful",
+        "repo": "den",
+        "rev": "77802391d488bf01bf36b1710ac7f62fc180e476",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -596,6 +612,7 @@
       "inputs": {
         "agenix": "agenix",
         "darwin": "darwin",
+        "den": "den",
         "disko": "disko",
         "flake-parts": "flake-parts",
         "hardware": "hardware",
