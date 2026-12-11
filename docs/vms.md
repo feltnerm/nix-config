@@ -1,66 +1,36 @@
 # VMs
 
-Generic instructions for building, running, and using NixOS VM artifacts produced by this repo.
+`virtmark` is the test VM used by CI. It has two native NixOS build targets:
 
-## Overview
-- VM types: `vm`, `vmWithBootLoader`, `qcow` images via flake outputs
-- Helpers: `build-vm <host> <output>`, `run-vm <image> [opts]`
-- Default user: `mark` (override per host under `configs/*/user/mark.nix`)
+- `vm`: boots directly into the NixOS kernel (used in PR and main CI).
+- `vmWithBootLoader`: boots through the guest bootloader.
 
-## Devshell
+## Build and run
+
+From the repository root on an `x86_64-linux` build host:
+
 ```sh
 nix develop .#vm
-```
-Provides `build-vm` and `run-vm` helpers plus `qemu-system-*` tools.
-
-## Build VM Artifacts
-```sh
-# Generic helper
-build-vm <host> <output>
-
-# Examples
-build-vm virtmark vmWithBootLoader
 build-vm virtmark vm
-build-vm codemonkey iso
+run-vm
 ```
 
-Direct flake builds (reference):
+Use `build-vm virtmark vmWithBootLoader` to test the bootloader instead. Without the dev shell, build and run directly:
+
 ```sh
-nix build .#nixosConfigurations.<host>.config.system.build.vmWithBootLoader
-nix build .#nixosConfigurations.<host>.config.system.build.vm
-nix build .#nixosConfigurations.<host>.config.formats.qcow
+nix build .#nixosConfigurations.virtmark.config.system.build.vm
+./result/bin/run-virtmark-vm
 ```
 
-## Run VM
-```sh
-run-vm ./result --memory 4096 --cpus 2
-```
-Common options:
-- `--memory <MB>`: RAM size
-- `--cpus <N>`: vCPU count
-- `--ssh 2222`: enable host port forward to guest SSH
+The build result is a directory containing a generated QEMU launcher, not a standalone disk image. `run-vm` defaults to `./result`; pass another build result as the first argument and any extra QEMU arguments after it.
 
-## SSH Access
-```sh
-ssh -p 2222 mark@localhost
-```
-Use after running with SSH port forwarding enabled.
+## SSH access
 
-## Cloud-init Seeding (SSH keys)
-Quick helper:
+Create a cloud-init seed ISO containing your public key and attach it when starting the guest:
+
 ```sh
-scripts/cloud-init-seed.sh mark ~/.ssh/id_ed25519.pub seed.iso
-```
-Manual:
-```sh
-# Prepare user-data and meta-data
-cloud-localds seed.iso user-data meta-data
-# Boot VM image with seed.iso attached
-# Then SSH as:
-ssh -p 2222 mark@localhost
+seed-cloud-init mark ~/.ssh/id_ed25519.pub seed.iso
+QEMU_NET_OPTS=hostfwd=tcp:127.0.0.1:2222-:22 run-vm ./result -cdrom seed.iso
 ```
 
-## Notes
-- Artifacts appear at `./result` symlink
-- Acceleration: macOS (HVF) and Linux (KVM) auto-enabled when available
-- For host-specific tweaks, consult `configs/nixos/<host>/README.md`
+After the guest starts, connect from another terminal with `ssh -p 2222 mark@localhost`.

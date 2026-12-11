@@ -237,7 +237,6 @@ let
       [
         inputs.stylix.nixosModules.stylix
         inputs.agenix.nixosModules.default
-        inputs.nixos-generators.nixosModules.all-formats
         inputs.nix-topology.nixosModules.default
       ]
       ++ extra

@@ -18,9 +18,6 @@ on:
         options:
           - vm
           - vmWithBootLoader
-          - vmWithDisko
-          - iso
-          - qcow
 
 jobs:
   build-vm:
@@ -57,11 +54,8 @@ jobs:
           HOST="${{ github.event.inputs.host }}"
           FORMAT="${{ github.event.inputs.format }}"
           case "$FORMAT" in
-            vm|vmWithBootLoader|vmWithDisko)
+            vm|vmWithBootLoader)
               nix build .#nixosConfigurations."$HOST".config.system.build."$FORMAT"
-              ;;
-            iso|qcow)
-              nix build .#nixosConfigurations."$HOST".config.formats."$FORMAT"
               ;;
             *)
               echo "Unsupported format: $FORMAT" >&2

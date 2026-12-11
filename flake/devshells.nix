@@ -28,26 +28,18 @@ _: {
         NIX_CONFIG = "experimental-features = nix-command flakes\nextra-substituters = https://feltnerm.cachix.org\nextra-trusted-public-keys = feltnerm.cachix.org-1:ZZ9S0xOGfpYmi86JwCKyTWqHbTAzhWe4Qu/a/uHZBIQ=";
         nativeBuildInputs = with pkgs; [
           nix
-          qemu
           cloud-utils # provides cloud-localds
         ];
         shellHook = ''
           echo "Welcome to feltnerm-vm"
           echo "VM Commands:"
-           echo "  build-vm <host> <output> # build VM for host/output (vm|vmWithBootLoader|vmWithDisko or iso|qcow|...)"
-           echo "  seed-cloud-init <user> <pubkey> [iso]  # create seed ISO"
-           echo "  run-vm [result|path]     # run image with qemu"
-           echo "  ssh -p 2222 mark@localhost"
+          echo "  build-vm virtmark vm|vmWithBootLoader"
+          echo "  seed-cloud-init <user> <pubkey> [iso]  # create seed ISO"
+          echo "  run-vm [result|path] [QEMU args...]"
 
-           # Tunables for run-vm
-           export VM_MEMORY=$${_VM_MEMORY:-4096}
-           export VM_CPUS=$${_VM_CPUS:-2}
-
-           # Source helper functions
-           if [ -f scripts/devshell-vm.sh ]; then
-             source scripts/devshell-vm.sh
-           fi
-
+          if [ -f scripts/devshell-vm.sh ]; then
+            source scripts/devshell-vm.sh
+          fi
         '';
       };
 

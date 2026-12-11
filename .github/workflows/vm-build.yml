@@ -49,11 +49,8 @@ jobs:
           HOST="${{ inputs.host }}"
           FORMAT="${{ inputs.format }}"
           case "$FORMAT" in
-            vm|vmWithBootLoader|vmWithDisko)
+            vm|vmWithBootLoader)
               nix build .#nixosConfigurations."$HOST".config.system.build."$FORMAT"
-              ;;
-            iso|qcow)
-              nix build .#nixosConfigurations."$HOST".config.formats."$FORMAT"
               ;;
             tarball)
               nix build .#nixosConfigurations."$HOST".config.system.build.tarball
