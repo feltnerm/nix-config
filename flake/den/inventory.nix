@@ -12,6 +12,7 @@
       includes = [
         den.aspects.kanata
         den.aspects.laptop
+        den.aspects.bluetooth
       ];
       users.mark = {
         classes = [ "homeManager" ];

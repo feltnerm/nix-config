@@ -29,6 +29,7 @@ in
       disabledModules = [
         ../../modules/nixos/kanata.nix
         ../../modules/nixos/laptop.nix
+        ../../modules/nixos/bluetooth.nix
       ];
     };
     darwin.imports = [
