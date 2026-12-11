@@ -9,23 +9,12 @@ let
       default = [ ];
     };
 
-  mkNixvimOption = lib.types.submodule {
-    options = {
-      modules = mkModulesOption "A list of modules for nixvim.";
-    };
-  };
-
   /**
         resuable options
   */
   mkHomeOption = lib.types.submodule {
     options = {
       modules = mkModulesOption "A list of modules for this home.";
-      nixvim = lib.mkOption {
-        description = "nixvim configuration for this home.";
-        type = mkNixvimOption;
-        default = { };
-      };
     };
   };
 
@@ -151,16 +140,7 @@ in
         description = "(work-in-progress) Define a user whose `$HOME` to manage.";
         type = lib.types.lazyAttrsOf mkHomeOption;
         default = { };
-        example = lib.literalExpression "{ mark = { modules = [ ../configs/home/mark ]; nixvim.modules = [ ../configs/nixvim ]; }; }";
-      };
-    };
-
-    nixvim = {
-      configs = lib.mkOption {
-        description = "(work-in-progress) Define neovim configs";
-        type = lib.types.lazyAttrsOf mkNixvimOption;
-        default = { };
-        example = lib.literalExpression "{ feltnerm-nvim = { modules = [ ../configs/nixvim ]; }; }";
+        example = lib.literalExpression "{ mark = { modules = [ ../configs/home/mark ]; }; }";
       };
     };
   };

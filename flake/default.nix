@@ -12,7 +12,6 @@
     ./home.nix
     ./overlays.nix
     ./nixos.nix
-    ./nixvim.nix
     ./pkgs.nix
     ./topology.nix
     ./treefmt.nix
@@ -74,14 +73,6 @@
     home = {
       users = {
         mark = { };
-      };
-    };
-
-    nixvim = {
-      configs = {
-        feltnerm-nvim = {
-          modules = [ ../modules/home-manager/nixvim.nix ];
-        };
       };
     };
   };

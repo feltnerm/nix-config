@@ -300,10 +300,6 @@ let
         ++ userConfig.modules;
       }
     ) userHomes;
-
-  /**
-        Create nixvim configs
-  */
 in
 {
 
@@ -346,11 +342,6 @@ in
         legacyPackages.homeConfigurations =
           mkHomeManagerHomes pkgs config.feltnerm.home.users
             inputs.self.homeModules.default;
-
-        # nixvimConfigurations disabled: home-manager nixvim module is not compatible with evalNixvim
-        # nixvimConfigurations =
-        #   mkNixvimConfigs system config.feltnerm.nixvim.configs
-        #     inputs.self.nixvimModules.default;
       };
 
   };

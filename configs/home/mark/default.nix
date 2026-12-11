@@ -34,7 +34,6 @@
 
     programs = {
       nixvim = _: {
-        # imports = [inputs.self.nixvimConfigurations.packages];
         config = {
           enable = true;
           nixpkgs.source = inputs.nixvim.inputs.nixpkgs;
@@ -44,8 +43,6 @@
 
     home = {
       stateVersion = "25.05";
-      # FIXME use my nixvim distribution (https://stylix.danth.me/configuration.html#standalone-nixvim)
-      # packages = [ inputs.self.packages.${system}.feltnerm-nvim ];
     };
 
   };
