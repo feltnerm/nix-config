@@ -9,7 +9,10 @@
       };
     };
     markbook = {
-      includes = [ den.aspects.kanata ];
+      includes = [
+        den.aspects.kanata
+        den.aspects.laptop
+      ];
       users.mark = {
         classes = [ "homeManager" ];
         includes = [ { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; } ];
