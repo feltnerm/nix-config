@@ -156,27 +156,9 @@
       };
     };
 
-    # Input/uinput + kanata device specifics
-    hardware.uinput.enable = true;
-    services.udev.extraRules = ''
-      KERNEL=="uinput", MODE="0660", GROUP="uinput", OPTIONS+="static_node=uinput"
-    '';
-    users.groups.uinput = { };
-    systemd.services.kanata-internalKeyboard.serviceConfig = {
-      SupplementaryGroups = [
-        "input"
-        "uinput"
-      ];
-    };
-    services.kanata = {
-      enable = true;
-      keyboards.internalKeyboard = {
-        devices = [
-          "/dev/input/by-id/usb-Keychron_Keychron_K3-event-kbd"
-        ];
-        extraDefCfg = "process-unmapped-keys yes";
-        # keep full keyboard config in main config to avoid duplication
-      };
-    };
+    # The Kanata aspect supplies the service and keymap; the device is host-specific.
+    services.kanata.keyboards.internalKeyboard.devices = [
+      "/dev/input/by-id/usb-Keychron_Keychron_K3-event-kbd"
+    ];
   };
 }

@@ -1,13 +1,19 @@
 { den, lib, ... }:
 {
   den.hosts.x86_64-linux = {
-    codemonkey.users.mark = {
-      classes = [ "homeManager" ];
-      includes = [ { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; } ];
+    codemonkey = {
+      includes = [ den.aspects.kanata ];
+      users.mark = {
+        classes = [ "homeManager" ];
+        includes = [ { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; } ];
+      };
     };
-    markbook.users.mark = {
-      classes = [ "homeManager" ];
-      includes = [ { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; } ];
+    markbook = {
+      includes = [ den.aspects.kanata ];
+      users.mark = {
+        classes = [ "homeManager" ];
+        includes = [ { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; } ];
+      };
     };
     virtmark.includes = [ den.aspects.vm-base ];
   };
