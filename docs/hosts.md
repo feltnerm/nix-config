@@ -5,14 +5,14 @@ Generic instructions for adding, installing, and maintaining NixOS hosts in this
 ## Overview
 - Hosts live under `configs/nixos/<host>/`
 - Common options and modules in `modules/nixos/*`
-- Flake wiring in `flake/nixos.nix` and host entries in `flake/default.nix`
+- Host entries in [`flake/den/inventory.nix`](../flake/den/inventory.nix); see [Den conventions](den-conventions.md) for config paths and opt-outs
 
 ## Add a New Host
-1. Create `configs/nixos/<host>/default.nix` with imports of common modules
-2. Add `hardware.nix` (and `disko.nix` if using disko/ZFS)
-3. Add `home/mark.nix` and `user/mark.nix` or desired users
-4. Update flake outputs to include `<host>` (see `flake/nixos.nix`)
-5. Create `README.md` with host-specific notes only
+1. Create `configs/nixos/<host>/default.nix` with the host's settings and hardware imports, including disko if needed. The Den compatibility layer already imports the common modules.
+2. Declare `den.hosts.x86_64-linux.<host>` in the inventory. Add users under that entry; enable the `homeManager` class for users whose profiles the host should manage.
+3. Add the corresponding `user/<name>.nix` and, for integrated homes, `home/<name>.nix` and the shared home module. See the [home guide](homes.md).
+4. Build without activating: `nix build '.#nixosConfigurations.<host>.config.system.build.toplevel'`.
+5. Add any host-specific notes to the host's `README.md`.
 
 ## Install (Generic)
 ```bash
@@ -52,7 +52,7 @@ Verify by-id device paths before running.
 ## Maintenance
 - Rebuild: `sudo nixos-rebuild switch --flake .#<host>`
 - Update inputs: `nix flake update`
-- Pin versions: use `flake.lock` and `flake-modules.nix` as needed
+- Input pins are recorded in `flake.lock`.
 
 ## Notes
 - Keep host README focused on specific quirks/tweaks (hardware, layout, roles)
