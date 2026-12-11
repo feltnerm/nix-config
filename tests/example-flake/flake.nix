@@ -76,7 +76,16 @@
       };
 
       checks.x86_64-linux = {
-        example-build = self.nixosConfigurations.test-minimal.config.system.build.toplevel;
+        example-build =
+          let
+            minimal = self.nixosConfigurations.test-minimal;
+            withKanata = minimal.extendModules { modules = [ { feltnerm.kanata.enable = true; } ]; };
+          in
+          assert !minimal.config.services.kanata.enable;
+          assert withKanata.config.services.kanata.enable;
+          assert nixpkgs.lib.hasInfix "(deflayer symbols"
+            withKanata.config.services.kanata.keyboards.internalKeyboard.config;
+          minimal.config.system.build.toplevel;
         example-home =
           let
             home = self.homeConfigurations.testuser;

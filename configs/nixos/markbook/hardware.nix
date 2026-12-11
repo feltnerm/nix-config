@@ -67,27 +67,10 @@
       }
     ];
 
-    # Kanata uinput rules and device config for Keychron K2
-    hardware.uinput.enable = true;
-    services.udev.extraRules = ''
-      KERNEL=="uinput", MODE="0660", GROUP="uinput", OPTIONS+="static_node=uinput"
-    '';
-    users.groups.uinput = { };
-    systemd.services.kanata-internalKeyboard.serviceConfig = {
-      SupplementaryGroups = [
-        "input"
-        "uinput"
-      ];
-    };
-    services.kanata = {
-      enable = true;
-      keyboards.internalKeyboard = {
-        devices = [
-          "/dev/input/by-id/usb-Keychron_Keychron_K2-event-kbd"
-        ];
-        extraDefCfg = "process-unmapped-keys yes";
-      };
-    };
+    # The Kanata aspect supplies the service and keymap; the device is host-specific.
+    services.kanata.keyboards.internalKeyboard.devices = [
+      "/dev/input/by-id/usb-Keychron_Keychron_K2-event-kbd"
+    ];
 
     # Fine-tuning notes:
     # - Hyprland scale: configure monitor scaling in home-manager.

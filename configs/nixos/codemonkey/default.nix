@@ -36,9 +36,6 @@
     # GUI stack via module
     feltnerm.gui.enable = true;
 
-    # Kanata via module
-    feltnerm.kanata.enable = true;
-
     environment.systemPackages = [
       pkgs.nvtopPackages.amd
     ];
