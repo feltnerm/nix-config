@@ -86,6 +86,14 @@
                 { services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC = "powersave"; }
               ];
             };
+            withBluetooth = minimal.extendModules {
+              modules = [
+                {
+                  feltnerm.bluetooth.enable = true;
+                  hardware.bluetooth.powerOnBoot = false;
+                }
+              ];
+            };
           in
           assert !minimal.config.services.kanata.enable;
           assert withKanata.config.services.kanata.enable;
@@ -95,6 +103,11 @@
           assert withLaptop.config.services.tlp.enable && withLaptop.config.services.thermald.enable;
           assert withLaptop.config.services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC == "powersave";
           assert !withLaptop.config.services.blueman.enable;
+          assert !minimal.config.hardware.bluetooth.enable;
+          assert
+            withBluetooth.config.hardware.bluetooth.enable && withBluetooth.config.services.blueman.enable;
+          assert
+            !withBluetooth.config.hardware.bluetooth.powerOnBoot && !withBluetooth.config.services.tlp.enable;
           minimal.config.system.build.toplevel;
         example-home =
           let

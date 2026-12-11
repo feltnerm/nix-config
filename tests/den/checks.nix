@@ -44,6 +44,9 @@ let
     && !(c.systemd.services ? tlp)
     && !(c.systemd.services ? thermald);
 
+  bluetoothDisabled =
+    c: !c.hardware.bluetooth.enable && !c.services.blueman.enable && !(c.systemd.services ? bluetooth);
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -118,6 +121,9 @@ in
         assert markbook.services.tlp.settings.CPU_ENERGY_PERF_POLICY_ON_AC == "performance";
         assert markbook.services.tlp.settings.CPU_ENERGY_PERF_POLICY_ON_BAT == "power";
         assert laptopDisabled nixosConfigurations.codemonkey.config && laptopDisabled virtmark;
+        assert markbook.hardware.bluetooth.enable && markbook.hardware.bluetooth.powerOnBoot;
+        assert markbook.services.blueman.enable && markbook.systemd.services ? bluetooth;
+        assert bluetoothDisabled nixosConfigurations.codemonkey.config && bluetoothDisabled virtmark;
         assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
         assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
         assert

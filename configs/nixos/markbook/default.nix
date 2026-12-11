@@ -45,9 +45,6 @@
     # GUI via module
     feltnerm.gui.enable = true;
 
-    # Bluetooth via module
-    feltnerm.bluetooth.enable = true;
-
     # Notes for future fine-tuning:
     # - Hyprland HiDPI scaling: set monitor scale in home-manager (e.g., 2.0 or 1.5)
     # - Function keys behavior: adjust hid_apple.fnmode via kernelParams
