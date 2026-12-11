@@ -2,7 +2,7 @@
 {
   imports = [
     inputs.den.flakeModule
-    ../feltnerm/settings.nix
+    ./settings.nix
     ./compatibility.nix
     ./conventions.nix
   ];
