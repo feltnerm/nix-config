@@ -63,6 +63,32 @@ let
     && n.firewall.enable == firewall
     && n.useDHCP == dhcp;
 
+  securityMatches =
+    name:
+    let
+      c = nixosConfigurations.${name}.config;
+      vm = name == "virtmark";
+    in
+    c.security.sudo.enable
+    && c.security.sudo.execWheelOnly
+    && c.security.sudo.wheelNeedsPassword == vm
+    && c.security.rtkit.enable
+    &&
+      c.nix.settings.allowed-users == [
+        "root"
+        "@wheel"
+      ]
+    &&
+      c.nix.settings.trusted-users == [
+        "root"
+        "mark"
+      ]
+    && c.services.openssh.enable
+    && c.services.openssh.settings.PermitRootLogin == "no"
+    && c.services.openssh.settings.PasswordAuthentication == !vm
+    && c.boot.initrd.network.ssh.enable
+    && !c.boot.initrd.network.enable;
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -161,8 +187,7 @@ in
         assert builtins.elem 22 virtmark.networking.firewall.allowedTCPPorts;
         assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
         assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
-        assert
-          virtmark.services.openssh.enable && !virtmark.services.openssh.settings.PasswordAuthentication;
+        assert builtins.all securityMatches hosts;
         assert !(virtmark.users.users ? mark) && !(virtmark ? home-manager);
         assert standaloneMatches linuxHome.config "/home/mark";
         assert lib.hasSuffix ".drv" linuxHome.activationPackage.drvPath;
@@ -175,6 +200,8 @@ in
 
       checks.den-conventions =
         assert testHost.networking.hostName == "override-hostname";
+        assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
+        assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
         assert testHost.environment.variables.DEN_HOST == "host-fallback";
         assert testHost.services.kanata.keyboards.internalKeyboard.devices == [ "/dev/input/fixture" ];
         assert !testHost.services.kanata.enable && !(testHost.systemd.services ? kanata-internalKeyboard);

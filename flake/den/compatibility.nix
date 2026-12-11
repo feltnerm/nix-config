@@ -32,6 +32,9 @@ in
         ../../modules/nixos/bluetooth.nix
         # The fleet uses native networking options, not this downstream opt-in.
         ../../modules/nixos/networking.nix
+        # Den applies these defaults separately; keep the aggregate for consumers.
+        ../../modules/nixos/security.nix
+        ../../modules/nixos/services
       ];
     };
     darwin.imports = [
