@@ -18,14 +18,14 @@ in
 {
   den.default = {
     nixos.imports = [
-      ../feltnerm/system.nix
+      ./system.nix
       ../../modules/nixos
       inputs.stylix.nixosModules.stylix
       inputs.agenix.nixosModules.default
       inputs.nix-topology.nixosModules.default
     ];
     darwin.imports = [
-      ../feltnerm/system.nix
+      ./system.nix
       ../../modules/darwin
       inputs.stylix.darwinModules.stylix
       inputs.nix-homebrew.darwinModules.nix-homebrew
