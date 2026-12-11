@@ -37,6 +37,9 @@ jobs:
       - name: Flake check (native macOS)
         if: runner.os == 'macOS'
         run: nix flake check --no-update-lock-file --no-write-lock-file --show-trace
+      - name: Evaluate the published standalone macOS home
+        if: runner.os == 'macOS'
+        run: nix eval --no-update-lock-file --no-write-lock-file --raw '.#homeConfigurations."mark@aarch64-darwin".activationPackage.drvPath'
       - name: flake checker
         if: runner.os == 'Linux'
         uses: DeterminateSystems/flake-checker-action@main

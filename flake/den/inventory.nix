@@ -1,6 +1,5 @@
 { den, lib, ... }:
 {
-  # The isolated check uses the real configs/ modules. Import this in the root at cutover.
   den.hosts.x86_64-linux = {
     codemonkey.users.mark = {
       classes = [ "homeManager" ];
@@ -15,6 +14,7 @@
 
   den.aspects.vm-base.nixos.imports = [ ../../modules/nixos/vm-base.nix ];
 
+  # Same name on two systems: Den publishes homeConfigurations."mark@<system>".
   den.homes.x86_64-linux.mark = { };
   den.homes.aarch64-darwin.mark = { };
 }
