@@ -18,6 +18,24 @@ let
   virtmark = nixosConfigurations.virtmark.config;
   linuxHome = homeConfigurations."mark@x86_64-linux";
 
+  kanataMatches =
+    name: keyboard:
+    let
+      c = nixosConfigurations.${name}.config;
+      k = c.services.kanata.keyboards.internalKeyboard;
+    in
+    c.services.kanata.enable
+    && c.hardware.uinput.enable
+    && c.systemd.services ? kanata-internalKeyboard
+    &&
+      c.systemd.services.kanata-internalKeyboard.serviceConfig.SupplementaryGroups == [
+        "input"
+        "uinput"
+      ]
+    && k.devices == [ "/dev/input/by-id/usb-Keychron_Keychron_${keyboard}-event-kbd" ]
+    && k.extraDefCfg == "process-unmapped-keys yes"
+    && lib.hasInfix "(deflayer symbols" k.config;
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -82,6 +100,9 @@ in
         assert builtins.all (s: !((config.flake.legacyPackages.${s} or { }) ? homeConfigurations)) systems;
         assert hostedMatches "codemonkey" "25.05" "catppuccin-mocha";
         assert hostedMatches "markbook" "25.11" "catppuccin-latte";
+        assert kanataMatches "codemonkey" "K3";
+        assert kanataMatches "markbook" "K2";
+        assert !virtmark.services.kanata.enable && !(virtmark.systemd.services ? kanata-internalKeyboard);
         assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
         assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
         assert
@@ -99,6 +120,8 @@ in
       checks.den-conventions =
         assert testHost.networking.hostName == "override-hostname";
         assert testHost.environment.variables.DEN_HOST == "host-fallback";
+        assert testHost.services.kanata.keyboards.internalKeyboard.devices == [ "/dev/input/fixture" ];
+        assert !testHost.services.kanata.enable && !(testHost.systemd.services ? kanata-internalKeyboard);
         assert testHost.environment.variables.DEN_USER == "user-default";
         assert testHost.users.users.testuser.description == "inline-user";
         assert testHost.users.users.account.name == "account" && !(testHost.home-manager.users ? account);
