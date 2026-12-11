@@ -1,6 +1,11 @@
 { inputs, ... }:
 {
-  imports = [ inputs.den.flakeModule ];
+  imports = [
+    inputs.den.flakeModule
+    ../feltnerm/settings.nix
+    ./compatibility.nix
+    ./conventions.nix
+  ];
 
   # Den also supplies flake-parts' `systems`. Define the list here only.
   den.systems = [

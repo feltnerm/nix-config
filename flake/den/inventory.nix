@@ -1,6 +1,6 @@
 { den, lib, ... }:
 {
-  # Imported only by the isolated check until Den can load the real configs/ modules.
+  # The isolated check uses the real configs/ modules. Import this in the root at cutover.
   den.hosts.x86_64-linux = {
     codemonkey.users.mark = {
       classes = [ "homeManager" ];
