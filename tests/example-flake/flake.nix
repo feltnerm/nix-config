@@ -103,6 +103,14 @@
                 }
               ];
             };
+            withSsh = minimal.extendModules {
+              modules = [
+                {
+                  services.openssh.enable = true;
+                  services.openssh.settings.PasswordAuthentication = false;
+                }
+              ];
+            };
           in
           assert !minimal.config.services.kanata.enable;
           assert withKanata.config.services.kanata.enable;
@@ -122,6 +130,11 @@
           assert withNetworking.config.networking.networkmanager.enable;
           assert
             !withNetworking.config.networking.firewall.enable && !withNetworking.config.networking.useDHCP;
+          assert minimal.config.security.sudo.execWheelOnly && minimal.config.security.rtkit.enable;
+          assert !minimal.config.services.openssh.enable && !minimal.config.boot.initrd.network.ssh.enable;
+          assert withSsh.config.services.openssh.settings.PermitRootLogin == "no";
+          assert !withSsh.config.services.openssh.settings.PasswordAuthentication;
+          assert withSsh.config.boot.initrd.network.ssh.enable;
           minimal.config.system.build.toplevel;
         example-home =
           let

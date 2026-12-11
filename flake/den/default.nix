@@ -8,6 +8,7 @@
     ./kanata.nix
     ./laptop.nix
     ./bluetooth.nix
+    ./security.nix
   ];
 
   # Den also supplies flake-parts' `systems`. Define the list here only.
