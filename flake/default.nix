@@ -5,6 +5,7 @@
 {
   imports = [
     ./feltnerm
+    ./den
 
     ./darwin.nix
     ./devshells.nix
