@@ -321,10 +321,6 @@ in
         // (mkNixosSystems config.feltnerm.nixos.vms inputs.self.nixosModules.default
           inputs.self.homeModules.default
           [ inputs.self.nixosModules.vm-base ]
-        )
-        // (mkNixosSystems config.feltnerm.nixos.wsl inputs.self.nixosModules.default
-          inputs.self.homeModules.default
-          [ inputs.self.nixosModules.wsl-base ]
         );
     };
 

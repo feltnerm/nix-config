@@ -52,9 +52,6 @@ jobs:
             vm|vmWithBootLoader)
               nix build .#nixosConfigurations."$HOST".config.system.build."$FORMAT"
               ;;
-            tarball)
-              nix build .#nixosConfigurations."$HOST".config.system.build.tarball
-              ;;
             *)
               echo "Unsupported format: $FORMAT" >&2
               exit 1

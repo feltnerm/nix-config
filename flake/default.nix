@@ -46,18 +46,6 @@
         };
       };
 
-      wsl = {
-        reddevil = {
-          users = {
-            mark = {
-              home = {
-                modules = [ { feltnerm.theme = lib.mkForce "catppuccin-macchiato"; } ];
-              };
-            };
-          };
-        };
-      };
-
       vms = {
         virtmark = { };
       };
