@@ -56,4 +56,4 @@ Verify by-id device paths before running.
 
 ## Notes
 - Keep host README focused on specific quirks/tweaks (hardware, layout, roles)
-- For VMs, ISOs, and LiveCDs, see `docs/vms.md`, `docs/iso.md`, and `docs/livecds.md`
+- See the [VM guide](vms.md) and [ISO guide](iso.md).

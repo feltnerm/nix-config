@@ -7,27 +7,6 @@
         { system, ... }:
         {
           packages = {
-            # Live ISOs
-            iso-livecd = inputs.nixos-generators.nixosGenerate {
-              inherit system;
-              modules = [
-                ../configs/nixos/livecd
-                ../modules/nixos/iso-base.nix
-                ../modules/nixos/live-iso.nix
-              ];
-              format = "iso";
-            };
-
-            iso-livecd-gui = inputs.nixos-generators.nixosGenerate {
-              inherit system;
-              modules = [
-                ../configs/nixos/livecd-gui
-                ../modules/nixos/iso-base.nix
-                ../modules/nixos/live-iso.nix
-              ];
-              format = "iso";
-            };
-
             # Installer ISOs (interactive, small/light, offline-capable via closure)
             iso-codemonkey-installer = inputs.nixos-generators.nixosGenerate {
               inherit system;

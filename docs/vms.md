@@ -20,7 +20,7 @@ build-vm <host> <output>
 
 # Examples
 build-vm virtmark vmWithBootLoader
-build-vm virtmark-gui qcow
+build-vm virtmark vm
 build-vm codemonkey iso
 ```
 

@@ -61,12 +61,6 @@
 
       vms = {
         virtmark = { };
-        virtmark-gui = { };
-      };
-
-      livecds = {
-        livecd = { };
-        livecd-gui = { };
       };
     };
 

@@ -123,11 +123,6 @@ in
         type = lib.types.lazyAttrsOf (mkHostOption [ "x86_64-linux" ]);
         default = { };
       };
-      livecds = lib.mkOption {
-        description = "Define nixos livecds (ISO/live environments).";
-        type = lib.types.lazyAttrsOf (mkHostOption [ "x86_64-linux" ]);
-        default = { };
-      };
       wsl = lib.mkOption {
         description = "Define nixos WSL systems.";
         type = lib.types.lazyAttrsOf (mkHostOption [ "x86_64-linux" ]);

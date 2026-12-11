@@ -11,7 +11,7 @@ build-vm() {
     echo "Usage: build-vm <host> <output>" >&2
     echo "Examples:" >&2
     echo "  build-vm virtmark vmWithBootLoader" >&2
-    echo "  build-vm virtmark-gui qcow" >&2
+    echo "  build-vm virtmark vm" >&2
     echo "  build-vm codemonkey iso" >&2
     return 1
   fi

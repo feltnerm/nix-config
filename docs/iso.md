@@ -28,5 +28,4 @@ scripts/cloud-init-seed.sh mark ~/.ssh/id_ed25519.pub seed.iso
 ```
 
 ## Host-specific notes
-- For GUI ISOs, see `livecds.md`
 - For install steps, see `hosts.md`

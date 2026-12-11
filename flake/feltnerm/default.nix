@@ -323,10 +323,6 @@ in
           inputs.self.homeModules.default
           [ inputs.self.nixosModules.vm-base ]
         )
-        // (mkNixosSystems config.feltnerm.nixos.livecds inputs.self.nixosModules.default
-          inputs.self.homeModules.default
-          [ inputs.self.nixosModules.live-iso ]
-        )
         // (mkNixosSystems config.feltnerm.nixos.wsl inputs.self.nixosModules.default
           inputs.self.homeModules.default
           [ inputs.self.nixosModules.wsl-base ]
