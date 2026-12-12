@@ -67,6 +67,14 @@ in
       loadConfig = false;
       includes = [ { homeManager = minimalHome; } ];
     };
+    shell-only = {
+      userName = "testuser";
+      loadConfig = false;
+      includes = [
+        den.aspects.home-shell
+        { homeManager = minimalHome; }
+      ];
+    };
     "testuser@smoke".includes = [
       {
         homeManager = { osConfig, ... }: {
