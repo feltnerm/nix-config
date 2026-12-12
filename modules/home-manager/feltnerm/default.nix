@@ -6,16 +6,16 @@
     ./shell-tools.nix
   ];
 
-  # These defaults are still part of the legacy profile until their own ports.
-  config = lib.mkIf config.feltnerm.enable {
-    editorconfig.enable = lib.mkDefault true;
-    programs = {
-      gh.enable = lib.mkDefault true;
-      git.enable = lib.mkDefault true;
-      gpg.enable = lib.mkDefault true;
-      home-manager.enable = lib.mkDefault true;
-      jujutsu.enable = lib.mkDefault true;
-      ssh.enable = lib.mkDefault true;
-    };
-  };
+  # Preserve the full profile toggle for consumers of homeModules.default.
+  config = lib.mkIf config.feltnerm.enable (
+    lib.mkMerge [
+      (import ../git-tools.nix { inherit lib; })
+      (import ../gpg-defaults.nix { inherit lib; })
+      (import ../editorconfig-defaults.nix { inherit lib; })
+      {
+        programs.home-manager.enable = lib.mkDefault true;
+        programs.ssh.enable = lib.mkDefault true;
+      }
+    ]
+  );
 }

@@ -12,6 +12,7 @@
     ./desktop.nix
     ./darwin.nix
     ./home-shell.nix
+    ./home-profile.nix
     ./home-developer.nix
     ./home-theme.nix
     ./home-yubikey.nix

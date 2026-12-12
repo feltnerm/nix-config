@@ -194,6 +194,11 @@
           assert withShell.config.programs.zsh.enable && withShell.config.programs.zsh.history.save == 42;
           assert withShell.config.programs.tmux.prefix == "C-a" && withShell.config.programs.fzf.enable;
           assert withShell.config.home.shellAliases.cp == "cp -i";
+          assert !home.config.programs.git.enable && !home.config.programs.gpg.enable;
+          assert !home.config.editorconfig.enable;
+          assert withShell.config.programs.git.enable && withShell.config.programs.gh.enable;
+          assert withShell.config.programs.gpg.enable && withShell.config.programs.jujutsu.enable;
+          assert withShell.config.editorconfig.enable;
           assert !home.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.programs.firefox.enable && withDesktop.config.programs.ghostty.enable;

@@ -1,7 +1,6 @@
 {
   config = {
     feltnerm = {
-      enable = true;
       # theme default now comes from flake-level feltnerm.theme via extraSpecialArgs
       # remove or override here only if you need per-home differences
       # theme = lib.mkDefault "catppuccin-mocha";

@@ -2,6 +2,9 @@
 let
   markHome = [
     den.aspects.home-shell
+    den.aspects.home-git-tools
+    den.aspects.home-gpg
+    den.aspects.home-editorconfig
     den.aspects.home-developer
     den.aspects.home-ai
     den.aspects.home-editor
