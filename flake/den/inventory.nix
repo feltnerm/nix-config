@@ -8,7 +8,10 @@
       ];
       users.mark = {
         classes = [ "homeManager" ];
-        includes = [ { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; } ];
+        includes = [
+          den.aspects.desktop
+          { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; }
+        ];
       };
     };
     markbook = {
@@ -20,7 +23,10 @@
       ];
       users.mark = {
         classes = [ "homeManager" ];
-        includes = [ { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; } ];
+        includes = [
+          den.aspects.desktop
+          { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; }
+        ];
       };
     };
     virtmark.includes = [ den.aspects.vm-base ];

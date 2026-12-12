@@ -47,6 +47,7 @@ in
     ];
     homeManager = {
       imports = [ ../../modules/home-manager ];
+      disabledModules = [ ../../modules/home-manager/gui.nix ];
       nixpkgs.config.allowUnfree = true;
     };
   };

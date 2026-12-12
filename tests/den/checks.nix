@@ -133,6 +133,26 @@ let
     && builtins.elem pkgs.nerd-fonts.iosevka c.fonts.packages
     && builtins.elem pkgs.xdg-utils c.environment.systemPackages;
 
+  homeDesktopMatches =
+    c:
+    c.wayland.windowManager.hyprland.enable
+    && !c.wayland.windowManager.hyprland.systemd.enable
+    && c.programs.firefox.enable
+    && c.programs.ghostty.enable
+    && c.programs.hyprlock.enable
+    && c.programs.waybar.enable
+    && c.services.hypridle.enable
+    && c.services.cliphist.enable
+    && c.services.mako.enable
+    && c.programs.firefox.profiles ? mark
+    && c.stylix.targets.firefox.profileNames == [ "mark" ];
+
+  homeDesktopDisabled =
+    c:
+    !c.wayland.windowManager.hyprland.enable
+    && !c.programs.firefox.enable
+    && !c.programs.ghostty.enable;
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -156,7 +176,7 @@ let
     && profile.home.homeDirectory == "/home/mark"
     && profile.home.stateVersion == "25.05"
     && profile.feltnerm.theme == theme
-    && profile.feltnerm.home.gui.enable
+    && homeDesktopMatches profile
     && profile.nixpkgs.config.allowUnfree;
 
   standaloneMatches =
@@ -165,7 +185,7 @@ let
     && c.home.homeDirectory == directory
     && c.home.stateVersion == "25.05"
     && c.feltnerm.theme == "catppuccin-mocha"
-    && !c.feltnerm.home.gui.enable
+    && homeDesktopDisabled c
     && c.nixpkgs.config.allowUnfree;
 
   # Keep the edge cases isolated from the production inventory.
@@ -177,6 +197,7 @@ let
   };
   synthetic = (fixture.extendModules { modules = [ ./synthetic.nix ]; }).config.flake;
   testHost = synthetic.nixosConfigurations.smoke.config;
+  hostOnly = synthetic.nixosConfigurations.desktop-host-only.config;
   testMac = synthetic.darwinConfigurations.smoke-mac.config;
   testHome = synthetic.homeConfigurations."testuser@smoke";
   inlineHome = synthetic.homeConfigurations.inline.config;
@@ -248,6 +269,13 @@ in
 
       checks.den-conventions =
         assert testHost.networking.hostName == "override-hostname";
+        assert desktopDisabled testHost;
+        assert homeDesktopMatches testHost.home-manager.users.desktopuser;
+        assert homeDesktopDisabled testHost.home-manager.users.testuser;
+        assert desktopMatches hostOnly;
+        assert homeDesktopDisabled hostOnly.home-manager.users.desktopuser;
+        assert homeDesktopDisabled inlineHome && homeDesktopDisabled testHome.config;
+        assert homeDesktopDisabled testMac.home-manager.users.macuser;
         assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
         assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
         assert testHost.environment.variables.DEN_HOST == "host-fallback";
