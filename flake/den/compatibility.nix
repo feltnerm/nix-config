@@ -40,9 +40,7 @@ in
     };
     darwin.imports = [
       ./system.nix
-      ../../modules/darwin
       inputs.stylix.darwinModules.stylix
-      inputs.nix-homebrew.darwinModules.nix-homebrew
       inputs.agenix.darwinModules.default
     ];
     homeManager = {
