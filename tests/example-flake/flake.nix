@@ -111,6 +111,16 @@
                 }
               ];
             };
+            withDesktop = minimal.extendModules { modules = [ { feltnerm.gui.enable = true; } ]; };
+            withNativeServices = minimal.extendModules {
+              modules = [
+                {
+                  programs.hyprland.enable = true;
+                  services.pipewire.enable = true;
+                  fonts.fontconfig.enable = false;
+                }
+              ];
+            };
           in
           assert !minimal.config.services.kanata.enable;
           assert withKanata.config.services.kanata.enable;
@@ -135,6 +145,16 @@
           assert withSsh.config.services.openssh.settings.PermitRootLogin == "no";
           assert !withSsh.config.services.openssh.settings.PasswordAuthentication;
           assert withSsh.config.boot.initrd.network.ssh.enable;
+          assert !minimal.config.programs.hyprland.enable && !minimal.config.services.pipewire.enable;
+          assert withDesktop.config.programs.hyprland.enable && withDesktop.config.services.greetd.enable;
+          assert withDesktop.config.services.pipewire.enable;
+          assert !withNativeServices.config.feltnerm.gui.enable;
+          assert withNativeServices.config.programs.hyprland.withUWSM;
+          assert
+            withNativeServices.config.services.pipewire.alsa.enable
+            && withNativeServices.config.services.pipewire.pulse.enable;
+          assert
+            !(builtins.elem withNativeServices.pkgs.nerd-fonts.iosevka withNativeServices.config.fonts.packages);
           minimal.config.system.build.toplevel;
         example-home =
           let

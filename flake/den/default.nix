@@ -9,6 +9,7 @@
     ./laptop.nix
     ./bluetooth.nix
     ./security.nix
+    ./desktop.nix
   ];
 
   # Den also supplies flake-parts' `systems`. Define the list here only.

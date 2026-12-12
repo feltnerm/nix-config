@@ -30,6 +30,7 @@ in
         ../../modules/nixos/kanata.nix
         ../../modules/nixos/laptop.nix
         ../../modules/nixos/bluetooth.nix
+        ../../modules/nixos/gui
         # The fleet uses native networking options, not this downstream opt-in.
         ../../modules/nixos/networking.nix
         # Den applies these defaults separately; keep the aggregate for consumers.
