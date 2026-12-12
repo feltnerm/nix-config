@@ -12,6 +12,9 @@
     ./desktop.nix
     ./darwin.nix
     ./home-shell.nix
+    ./home-developer.nix
+    ./home-theme.nix
+    ./home-yubikey.nix
   ];
 
   # Den also supplies flake-parts' `systems`. Define the list here only.

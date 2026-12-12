@@ -2,6 +2,7 @@
 {
   imports = [
     ./developer.nix
+    ./editor.nix
     ./shell-tools.nix
   ];
 
@@ -14,7 +15,6 @@
       gpg.enable = lib.mkDefault true;
       home-manager.enable = lib.mkDefault true;
       jujutsu.enable = lib.mkDefault true;
-      nixvim.enable = lib.mkDefault true;
       ssh.enable = lib.mkDefault true;
     };
   };

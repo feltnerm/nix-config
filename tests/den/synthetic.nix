@@ -1,15 +1,10 @@
 {
   den,
-  inputs,
   lib,
   ...
 }:
 let
   minimalHome = {
-    imports = [
-      inputs.nixvim.homeModules.nixvim
-      inputs.stylix.homeModules.stylix
-    ];
     home.stateVersion = "25.05";
     stylix.enable = false;
   };
@@ -73,6 +68,28 @@ in
       includes = [
         den.aspects.home-shell
         { homeManager = minimalHome; }
+      ];
+    };
+    developer-only = {
+      userName = "testuser";
+      loadConfig = false;
+      includes = [
+        den.aspects.home-developer
+        { homeManager = minimalHome; }
+      ];
+    };
+    yubikey-fido-only = {
+      userName = "testuser";
+      loadConfig = false;
+      includes = [
+        den.aspects.home-yubikey
+        {
+          homeManager = minimalHome // {
+            feltnerm.yubikey.enablePiv = false;
+            feltnerm.theme = "gruvbox-dark-hard";
+            services.gpg-agent.enable = true;
+          };
+        }
       ];
     };
     "testuser@smoke".includes = [
