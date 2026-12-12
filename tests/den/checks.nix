@@ -179,7 +179,7 @@ let
 
   homeFeaturesMatch =
     c: theme:
-    !c.feltnerm.enable
+    !(c.feltnerm ? enable)
     && c.editorconfig.enable
     && c.programs.git.enable
     && c.programs.gh.enable
@@ -349,10 +349,10 @@ in
             assert homeDesktopDisabled inlineHome && homeDesktopDisabled testHome.config;
             assert homeShellDisabled inlineHome && homeShellDisabled testHost.home-manager.users.testuser;
             assert homeShellMatches shellHome;
-            assert !shellHome.feltnerm.enable && !shellHome.programs.git.enable;
+            assert !(shellHome.feltnerm ? enable) && !shellHome.programs.git.enable;
             assert !shellHome.programs.gh.enable && !shellHome.programs.jujutsu.enable;
             assert !shellHome.programs.gpg.enable && !shellHome.editorconfig.enable;
-            assert !profileToolsHome.feltnerm.enable;
+            assert !(profileToolsHome.feltnerm ? enable);
             assert
               profileToolsHome.editorconfig.enable
               && profileToolsHome.editorconfig.settings."*".end_of_line == "lf";
