@@ -204,7 +204,8 @@ let
   hostedMatches =
     name: stateVersion: theme:
     let
-      c = nixosConfigurations.${name}.config;
+      host = nixosConfigurations.${name};
+      c = host.config;
       account = c.users.users.mark;
       hm = c.home-manager;
       profile = hm.users.mark;
@@ -215,6 +216,7 @@ let
     && account.isNormalUser
     && account.createHome
     && account.home == "/home/mark"
+    && toString account.shell == toString host.pkgs.zsh
     && builtins.elem "mark" account.extraGroups
     && builtins.elem "wheel" account.extraGroups
     && !hm.useGlobalPkgs
@@ -245,7 +247,8 @@ let
     ];
   };
   synthetic = (fixture.extendModules { modules = [ ./synthetic.nix ]; }).config.flake;
-  testHost = synthetic.nixosConfigurations.smoke.config;
+  smokeHost = synthetic.nixosConfigurations.smoke;
+  testHost = smokeHost.config;
   hostOnly = synthetic.nixosConfigurations.desktop-host-only.config;
   mac = synthetic.darwinConfigurations.smoke-mac;
   testMac = mac.config;
@@ -385,6 +388,9 @@ in
             assert testHost.environment.variables.DEN_USER == "user-default";
             assert testHost.users.users.testuser.description == "inline-user";
             assert testHost.users.users.account.name == "account" && !(testHost.home-manager.users ? account);
+            assert toString testHost.users.users.account.shell == toString smokeHost.pkgs.zsh;
+            assert testHost.users.users.account-with-shell-override.shell == "/bin/sh";
+            assert !(testHost.home-manager.users ? account-with-shell-override);
             assert !(testHost.environment.variables ? DEN_UNACCEPTED_USER);
             assert !testHost.users.users.testuser.createHome;
             assert testHost.home-manager.users.testuser.home.homeDirectory == "/custom-home";
