@@ -48,6 +48,10 @@ in
       disabledModules = [
         ../../modules/home-manager/gui.nix
         ../../modules/home-manager/feltnerm/shell-tools.nix
+        ../../modules/home-manager/feltnerm/developer.nix
+        ../../modules/home-manager/feltnerm/editor.nix
+        ../../modules/home-manager/stylix.nix
+        ../../modules/home-manager/yubikey.nix
       ];
       nixpkgs.config.allowUnfree = true;
     };

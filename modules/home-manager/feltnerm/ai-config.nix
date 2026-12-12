@@ -1,3 +1,4 @@
+{ enableAI }:
 {
   config,
   lib,
@@ -105,7 +106,7 @@ let
   profile = if cfg.provider.name != null then providerProfiles.${cfg.provider.name} or { } else { };
 in
 {
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf (enableAI config) {
 
     feltnerm.developer.ai.agents = lib.mapAttrs (_: lib.mapAttrs (_: lib.mkDefault)) (
       profile.agents or { }

@@ -177,6 +177,19 @@ let
     && !c.programs.mcfly.enable
     && !(c.home.shellAliases ? cp);
 
+  homeFeaturesMatch =
+    c: theme:
+    c.home.sessionVariables.CODE_HOME == "${c.home.homeDirectory}/code"
+    && c.programs.nixvim.enable
+    && c.programs.nixvim.plugins.codecompanion.enable
+    && toString c.programs.nixvim.nixpkgs.source == toString inputs.nixvim.inputs.nixpkgs
+    && c.programs.opencode.enable
+    && c.programs.opencode.settings.enabled_providers == [ "openai" ]
+    && c.stylix.enable
+    && lib.hasSuffix "/${theme}.yaml" (toString c.stylix.base16Scheme)
+    && c.services.yubikey-agent.enable
+    && !c.services.gpg-agent.enable;
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -201,6 +214,7 @@ let
     && profile.home.stateVersion == "25.05"
     && profile.feltnerm.theme == theme
     && homeDesktopMatches profile
+    && homeFeaturesMatch profile theme
     && profile.nixpkgs.config.allowUnfree;
 
   standaloneMatches =
@@ -239,6 +253,8 @@ let
   testHome = synthetic.homeConfigurations."testuser@smoke";
   inlineHome = synthetic.homeConfigurations.inline.config;
   shellHome = synthetic.homeConfigurations.shell-only.config;
+  developerHome = synthetic.homeConfigurations.developer-only.config;
+  fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
   missing =
     (fixture.extendModules {
       modules = [ { den.hosts.x86_64-linux.missing = { }; } ];
@@ -299,6 +315,7 @@ in
             assert builtins.all (name: fontsMatch nixosConfigurations.${name}) hosts;
             assert !(virtmark.users.users ? mark) && !(virtmark ? home-manager);
             assert standaloneMatches linuxHome.config "/home/mark";
+            assert homeFeaturesMatch linuxHome.config "catppuccin-mocha";
             assert homeShellMatches linuxHome.config;
             assert homeShellMatches nixosConfigurations.codemonkey.config.home-manager.users.mark;
             assert homeShellMatches markbook.home-manager.users.mark;
@@ -321,6 +338,20 @@ in
             assert homeShellDisabled inlineHome && homeShellDisabled testHost.home-manager.users.testuser;
             assert homeShellMatches shellHome;
             assert !shellHome.feltnerm.enable && !shellHome.programs.git.enable;
+            assert !shellHome.programs.nixvim.enable && !shellHome.programs.opencode.enable;
+            assert !(shellHome.home.sessionVariables ? CODE_HOME) && !shellHome.services.yubikey-agent.enable;
+            assert developerHome.home.sessionVariables.CODE_HOME == "/home/testuser/code";
+            assert
+              !developerHome.programs.opencode.enable
+              && !developerHome.programs.nixvim.plugins.codecompanion.enable;
+            assert !developerHome.services.yubikey-agent.enable;
+            assert fidoHome.config.feltnerm.theme == "gruvbox-dark-hard";
+            assert lib.hasSuffix "/gruvbox-dark-hard.yaml" (toString fidoHome.config.stylix.base16Scheme);
+            assert !fidoHome.config.services.yubikey-agent.enable && fidoHome.config.services.gpg-agent.enable;
+            assert builtins.elem fidoHome.pkgs.yubikey-manager fidoHome.config.home.packages;
+            assert
+              !(fidoHome.pkgs ? libsk-libfido2)
+              || builtins.elem fidoHome.pkgs.libsk-libfido2 fidoHome.config.home.packages;
             assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
             assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
             assert testHost.environment.variables.DEN_HOST == "host-fallback";
