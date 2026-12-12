@@ -1,3 +1,4 @@
+{ enableAI }:
 {
   config,
   lib,
@@ -22,7 +23,7 @@ let
   ) mcpCfg.servers;
 in
 {
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf (enableAI config) {
     programs.nixvim.plugins.codecompanion = {
       enable = lib.mkDefault true;
       settings = {

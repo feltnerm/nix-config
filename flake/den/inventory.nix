@@ -1,4 +1,13 @@
 { den, lib, ... }:
+let
+  markHome = [
+    den.aspects.home-shell
+    den.aspects.home-developer
+    den.aspects.home-ai
+    den.aspects.home-editor
+    den.aspects.home-yubikey
+  ];
+in
 {
   den.hosts.x86_64-linux = {
     codemonkey = {
@@ -8,9 +17,8 @@
       ];
       users.mark = {
         classes = [ "homeManager" ];
-        includes = [
+        includes = markHome ++ [
           den.aspects.desktop
-          den.aspects.home-shell
           { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; }
         ];
       };
@@ -24,9 +32,8 @@
       ];
       users.mark = {
         classes = [ "homeManager" ];
-        includes = [
+        includes = markHome ++ [
           den.aspects.desktop
-          den.aspects.home-shell
           { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; }
         ];
       };
@@ -37,6 +44,6 @@
   den.aspects.vm-base.nixos.imports = [ ../../modules/nixos/vm-base.nix ];
 
   # Same name on two systems: Den publishes homeConfigurations."mark@<system>".
-  den.homes.x86_64-linux.mark.includes = [ den.aspects.home-shell ];
-  den.homes.aarch64-darwin.mark.includes = [ den.aspects.home-shell ];
+  den.homes.x86_64-linux.mark.includes = markHome;
+  den.homes.aarch64-darwin.mark.includes = markHome;
 }

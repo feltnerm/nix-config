@@ -162,6 +162,25 @@
             withDesktop = home.extendModules {
               modules = [ { feltnerm.home.gui.enable = true; } ];
             };
+            withDeveloper = home.extendModules {
+              modules = [
+                {
+                  programs.git.enable = true;
+                  feltnerm.developer = {
+                    enable = true;
+                    git.identity.username = "fixture";
+                  };
+                }
+              ];
+            };
+            withYubikey = home.extendModules {
+              modules = [
+                {
+                  feltnerm.enable = true;
+                  feltnerm.yubikey.enable = true;
+                }
+              ];
+            };
             withShell = home.extendModules {
               modules = [
                 {
@@ -182,6 +201,11 @@
           assert withDesktop.config.stylix.targets.firefox.profileNames == [ "mark" ];
           assert home.config.programs.bash.enable;
           assert home.config.feltnerm.theme == "gruvbox-dark-hard";
+          assert withDeveloper.config.programs.git.settings.user.name == "fixture";
+          assert !(home.config.home.sessionVariables ? CODE_HOME);
+          assert !home.config.services.yubikey-agent.enable;
+          assert
+            withYubikey.config.services.yubikey-agent.enable && !withYubikey.config.services.gpg-agent.enable;
           home.activationPackage;
       };
 
