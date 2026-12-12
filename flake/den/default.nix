@@ -1,29 +1,25 @@
-{ inputs, ... }:
 {
+  # Shared by the production flake and synthetic checks. The production
+  # inventory is imported separately by flake/default.nix.
+  # Keep the core wiring and feature registrations at the same import depth.
+  # Nesting the core imports changes the merge order of shared package lists.
   imports = [
-    inputs.den.flakeModule
-    ./settings.nix
-    ./compatibility.nix
-    ./conventions.nix
-    ./kanata.nix
-    ./laptop.nix
-    ./bluetooth.nix
-    ./security.nix
-    ./desktop.nix
-    ./darwin.nix
-    ./home-shell.nix
-    ./home-profile.nix
-    ./home-developer.nix
-    ./home-theme.nix
-    ./home-yubikey.nix
-  ];
+    ./core/framework.nix
+    ./core/settings.nix
+    ./core/compatibility.nix
+    ./core/conventions.nix
 
-  # Den also supplies flake-parts' `systems`. Define the list here only.
-  den.systems = [
-    "aarch64-darwin"
-    "x86_64-linux"
+    ./features/hardware/kanata.nix
+    ./features/hardware/laptop.nix
+    ./features/hardware/bluetooth.nix
+    ./features/security.nix
+    ./features/desktop.nix
+    ./features/darwin.nix
+    ./features/home/shell.nix
+    ./features/home/profile.nix
+    ./features/home/developer.nix
+    ./features/home/theme.nix
+    ./features/home/yubikey.nix
+    ./features/vm.nix
   ];
-
-  # Require explicit host acceptance of user-scope OS modules.
-  den.migrations.user-host-content.acknowledged = true;
 }

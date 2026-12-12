@@ -12,7 +12,7 @@
       configsPath = lib.mkOption {
         description = "Base path to the configurations directory.";
         type = lib.types.path;
-        default = ../../configs;
+        default = ../../../configs;
         example = lib.literalExpression "./my-configs";
       };
 

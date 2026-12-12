@@ -17,7 +17,7 @@ in
   den.default = {
     nixos.imports = [
       ./system.nix
-      ../../modules/nixos/base.nix
+      ../../../modules/nixos/base.nix
       inputs.stylix.nixosModules.stylix
       inputs.agenix.nixosModules.default
       inputs.nix-topology.nixosModules.default
@@ -28,7 +28,7 @@ in
       inputs.agenix.darwinModules.default
     ];
     homeManager = {
-      imports = [ ../../modules/home-manager/base.nix ];
+      imports = [ ../../../modules/home-manager/base.nix ];
       nixpkgs.config.allowUnfree = true;
     };
   };

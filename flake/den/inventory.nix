@@ -44,8 +44,6 @@ in
     virtmark.includes = [ den.aspects.vm-base ];
   };
 
-  den.aspects.vm-base.nixos.imports = [ ../../modules/nixos/vm-base.nix ];
-
   # Same name on two systems: Den publishes homeConfigurations."mark@<system>".
   den.homes.x86_64-linux.mark.includes = markHome;
   den.homes.aarch64-darwin.mark.includes = markHome;
