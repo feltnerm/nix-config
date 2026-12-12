@@ -5,6 +5,6 @@ _: {
   imports = [ ];
 
   flake.darwinModules = {
-    default = ../modules/darwin;
+    default = ../../modules/darwin;
   };
 }
