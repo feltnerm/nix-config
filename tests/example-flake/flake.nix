@@ -175,9 +175,24 @@
 
       checks.aarch64-darwin.example-darwin =
         let
-          mac = self.darwinConfigurations.test-mac.config;
+          host = self.darwinConfigurations.test-mac;
+          mac = host.config;
+          withHomebrew =
+            (host.extendModules {
+              modules = [
+                {
+                  homebrew.enable = true;
+                  nix-homebrew.user = "testuser";
+                }
+              ];
+            }).config;
         in
         assert mac.system.defaults.dock.autohide;
+        assert mac.system.keyboard.enableKeyMapping && mac.system.keyboard.remapCapsLockToEscape;
+        assert mac.security.pam.services.sudo_local.touchIdAuth;
+        assert builtins.elem "@admin" mac.nix.settings.trusted-users;
+        assert !mac.homebrew.enable && !mac.nix-homebrew.enable;
+        assert withHomebrew.nix-homebrew.enable && !withHomebrew.homebrew.onActivation.autoUpdate;
         assert mac.home-manager.users.testuser.home.homeDirectory == "/Users/testuser";
         mac.system.build.toplevel;
     };
