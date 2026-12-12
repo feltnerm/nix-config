@@ -39,11 +39,7 @@
 
     # Base services
     services.openssh.enable = true;
-    services.pipewire.enable = true;
     services.pcscd.enable = true;
-
-    # GUI via module
-    feltnerm.gui.enable = true;
 
     # Notes for future fine-tuning:
     # - Hyprland HiDPI scaling: set monitor scale in home-manager (e.g., 2.0 or 1.5)

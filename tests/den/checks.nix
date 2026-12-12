@@ -58,7 +58,7 @@ let
       host = nixosConfigurations.${name};
       n = host.config.networking;
     in
-    !(host.options.feltnerm ? networking)
+    !(host.options ? feltnerm.networking)
     && n.networkmanager.enable == networkManager
     && n.firewall.enable == firewall
     && n.useDHCP == dhcp;
@@ -88,6 +88,50 @@ let
     && c.services.openssh.settings.PasswordAuthentication == !vm
     && c.boot.initrd.network.ssh.enable
     && !c.boot.initrd.network.enable;
+
+  desktopMatches =
+    c:
+    c.programs.hyprland.enable
+    && c.programs.hyprland.withUWSM
+    && c.programs.uwsm.enable
+    && c.programs.uwsm.waylandCompositors ? hyprland
+    && c.programs.hyprlock.enable
+    && c.security.pam.services ? hyprlock
+    && c.services.hypridle.enable
+    && c.services.gnome.gnome-keyring.enable
+    && c.security.polkit.enable
+    && !c.services.xserver.enable
+    && c.services.greetd.enable
+    && c.services.displayManager.regreet.enable
+    && c.services.greetd.settings.user == "greeter"
+    && lib.hasPrefix "Hyprland --config " c.services.greetd.settings.command
+    && c.xdg.portal.enable
+    && c.xdg.portal.wlr.enable
+    && c.services.pipewire.enable
+    && c.services.pipewire.alsa.enable
+    && c.services.pipewire.pulse.enable;
+
+  desktopDisabled =
+    c:
+    !c.programs.hyprland.enable
+    && !c.programs.uwsm.enable
+    && !c.programs.hyprlock.enable
+    && !c.services.greetd.enable
+    && !c.services.displayManager.regreet.enable
+    && !c.services.pipewire.enable
+    && !c.xdg.portal.enable;
+
+  fontsMatch =
+    host:
+    let
+      c = host.config;
+      inherit (host) pkgs;
+    in
+    c.fonts.fontconfig.enable
+    && c.fonts.enableDefaultPackages
+    && builtins.elem "Iosevka Nerd Font" c.fonts.fontconfig.defaultFonts.monospace
+    && builtins.elem pkgs.nerd-fonts.iosevka c.fonts.packages
+    && builtins.elem pkgs.xdg-utils c.environment.systemPackages;
 
   hostedMatches =
     name: stateVersion: theme:
@@ -188,6 +232,10 @@ in
         assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
         assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
         assert builtins.all securityMatches hosts;
+        assert desktopMatches nixosConfigurations.codemonkey.config;
+        assert desktopMatches markbook;
+        assert desktopDisabled virtmark;
+        assert builtins.all (name: fontsMatch nixosConfigurations.${name}) hosts;
         assert !(virtmark.users.users ? mark) && !(virtmark ? home-manager);
         assert standaloneMatches linuxHome.config "/home/mark";
         assert lib.hasSuffix ".drv" linuxHome.activationPackage.drvPath;

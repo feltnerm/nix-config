@@ -2,7 +2,10 @@
 {
   den.hosts.x86_64-linux = {
     codemonkey = {
-      includes = [ den.aspects.kanata ];
+      includes = [
+        den.aspects.kanata
+        den.aspects.desktop
+      ];
       users.mark = {
         classes = [ "homeManager" ];
         includes = [ { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; } ];
@@ -13,6 +16,7 @@
         den.aspects.kanata
         den.aspects.laptop
         den.aspects.bluetooth
+        den.aspects.desktop
       ];
       users.mark = {
         classes = [ "homeManager" ];
