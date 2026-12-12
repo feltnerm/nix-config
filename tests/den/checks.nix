@@ -179,7 +179,18 @@ let
 
   homeFeaturesMatch =
     c: theme:
-    c.home.sessionVariables.CODE_HOME == "${c.home.homeDirectory}/code"
+    !c.feltnerm.enable
+    && c.editorconfig.enable
+    && c.programs.git.enable
+    && c.programs.gh.enable
+    && c.programs.jujutsu.enable
+    && c.programs.gpg.enable
+    && c.programs.home-manager.enable
+    && c.programs.ssh.enable
+    && c.programs.git.settings.user.name == "feltnerm"
+    && c.programs.git.signing.format == "ssh"
+    && c.programs.jujutsu.settings.user.name == c.programs.git.settings.user.name
+    && c.home.sessionVariables.CODE_HOME == "${c.home.homeDirectory}/code"
     && c.programs.nixvim.enable
     && c.programs.nixvim.plugins.codecompanion.enable
     && toString c.programs.nixvim.nixpkgs.source == toString inputs.nixvim.inputs.nixpkgs
@@ -254,6 +265,7 @@ let
   inlineHome = synthetic.homeConfigurations.inline.config;
   shellHome = synthetic.homeConfigurations.shell-only.config;
   developerHome = synthetic.homeConfigurations.developer-only.config;
+  profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
   missing =
     (fixture.extendModules {
@@ -338,6 +350,19 @@ in
             assert homeShellDisabled inlineHome && homeShellDisabled testHost.home-manager.users.testuser;
             assert homeShellMatches shellHome;
             assert !shellHome.feltnerm.enable && !shellHome.programs.git.enable;
+            assert !shellHome.programs.gh.enable && !shellHome.programs.jujutsu.enable;
+            assert !shellHome.programs.gpg.enable && !shellHome.editorconfig.enable;
+            assert !profileToolsHome.feltnerm.enable;
+            assert
+              profileToolsHome.editorconfig.enable
+              && profileToolsHome.editorconfig.settings."*".end_of_line == "lf";
+            assert profileToolsHome.programs.git.enable && profileToolsHome.programs.jujutsu.enable;
+            assert !profileToolsHome.programs.gh.enable && !profileToolsHome.programs.ssh.enable;
+            assert profileToolsHome.programs.git.signing.format == "ssh";
+            assert profileToolsHome.programs.gpg.enable && profileToolsHome.services.gpg-agent.enable;
+            assert !profileToolsHome.services.yubikey-agent.enable;
+            assert !(profileToolsHome.home.sessionVariables ? CODE_HOME);
+            assert homeShellDisabled profileToolsHome;
             assert !shellHome.programs.nixvim.enable && !shellHome.programs.opencode.enable;
             assert !(shellHome.home.sessionVariables ? CODE_HOME) && !shellHome.services.yubikey-agent.enable;
             assert developerHome.home.sessionVariables.CODE_HOME == "/home/testuser/code";

@@ -78,6 +78,21 @@ in
         { homeManager = minimalHome; }
       ];
     };
+    profile-tools-only = {
+      userName = "testuser";
+      loadConfig = false;
+      includes = [
+        den.aspects.home-git-tools
+        den.aspects.home-gpg
+        den.aspects.home-editorconfig
+        {
+          homeManager = minimalHome // {
+            programs.gh.enable = false;
+            programs.ssh.enable = false;
+          };
+        }
+      ];
+    };
     yubikey-fido-only = {
       userName = "testuser";
       loadConfig = false;
