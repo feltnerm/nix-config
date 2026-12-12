@@ -12,11 +12,6 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    wayland.windowManager.hyprland.enable = true;
-    programs.firefox.enable = true;
-
-    programs.ghostty.enable = true;
-
-  };
+  # Preserve the legacy toggle for consumers of homeModules.default.
+  config = lib.mkIf cfg.enable (import ./gui/desktop.nix);
 }

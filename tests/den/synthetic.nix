@@ -1,4 +1,9 @@
-{ inputs, lib, ... }:
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
 let
   minimalHome = {
     imports = [
@@ -7,6 +12,13 @@ let
     ];
     home.stateVersion = "25.05";
     stylix.enable = false;
+  };
+  desktopUser = {
+    loadConfig = false;
+    loadHomeConfig = false;
+    loadSharedHomeConfig = false;
+    classes = [ "homeManager" ];
+    includes = [ { homeManager = minimalHome; } ];
   };
 in
 {
@@ -30,11 +42,23 @@ in
       classes = [ "homeManager" ];
       includes = [ { user.description = "inline-user"; } ];
     };
+    users.desktopuser = desktopUser // {
+      includes = desktopUser.includes ++ [ den.aspects.desktop ];
+    };
     users.account = {
       classes = [ "user" ];
       loadConfig = false;
       includes = [ { nixos.environment.variables.DEN_UNACCEPTED_USER = "not forwarded"; } ];
     };
+  };
+
+  den.hosts.x86_64-linux.desktop-host-only = {
+    loadConfig = false;
+    includes = [
+      den.aspects.desktop
+      { nixos.system.stateVersion = "25.11"; }
+    ];
+    users.desktopuser = desktopUser;
   };
 
   den.homes.x86_64-linux = {
