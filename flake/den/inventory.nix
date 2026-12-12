@@ -1,4 +1,9 @@
-{ den, lib, ... }:
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
 let
   markHome = [
     den.aspects.home-shell
@@ -15,6 +20,7 @@ in
   den.hosts.x86_64-linux = {
     codemonkey = {
       includes = [
+        { nixos.imports = [ inputs.disko.nixosModules.disko ]; }
         den.aspects.kanata
         den.aspects.desktop
       ];
@@ -29,6 +35,7 @@ in
     };
     markbook = {
       includes = [
+        { nixos.imports = [ inputs.hardware.nixosModules.apple-macbook-pro-11-1 ]; }
         den.aspects.kanata
         den.aspects.laptop
         den.aspects.bluetooth
