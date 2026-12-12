@@ -1,11 +1,9 @@
 {
-  config,
   inputs,
   lib,
   ...
 }:
 let
-  inherit (config.feltnerm) theme;
   builders = {
     nixos = inputs.nixpkgs.lib.nixosSystem;
     darwin = inputs.darwin.lib.darwinSystem;
@@ -17,42 +15,20 @@ let
 in
 {
   den.default = {
-    nixos = {
-      imports = [
-        ./system.nix
-        ../../modules/nixos
-        inputs.stylix.nixosModules.stylix
-        inputs.agenix.nixosModules.default
-        inputs.nix-topology.nixosModules.default
-      ];
-      # Den hosts select aspects. The plain module export keeps the legacy options.
-      disabledModules = [
-        ../../modules/nixos/kanata.nix
-        ../../modules/nixos/laptop.nix
-        ../../modules/nixos/bluetooth.nix
-        ../../modules/nixos/gui
-        # The fleet uses native networking options, not this downstream opt-in.
-        ../../modules/nixos/networking.nix
-        # Den applies these defaults separately; keep the aggregate for consumers.
-        ../../modules/nixos/security.nix
-        ../../modules/nixos/services
-      ];
-    };
+    nixos.imports = [
+      ./system.nix
+      ../../modules/nixos/base.nix
+      inputs.stylix.nixosModules.stylix
+      inputs.agenix.nixosModules.default
+      inputs.nix-topology.nixosModules.default
+    ];
     darwin.imports = [
       ./system.nix
       inputs.stylix.darwinModules.stylix
       inputs.agenix.darwinModules.default
     ];
     homeManager = {
-      imports = [ ../../modules/home-manager ];
-      disabledModules = [
-        ../../modules/home-manager/gui.nix
-        ../../modules/home-manager/feltnerm/shell-tools.nix
-        ../../modules/home-manager/feltnerm/developer.nix
-        ../../modules/home-manager/feltnerm/editor.nix
-        ../../modules/home-manager/stylix.nix
-        ../../modules/home-manager/yubikey.nix
-      ];
+      imports = [ ../../modules/home-manager/base.nix ];
       nixpkgs.config.allowUnfree = true;
     };
   };
@@ -126,10 +102,8 @@ in
                 useUserPackages = true;
                 backupFileExtension = "bak";
                 extraSpecialArgs = {
-                  inherit inputs;
                   inherit (host) system;
                   hostname = host.name;
-                  feltnermTheme = theme;
                 };
               };
             })
@@ -158,29 +132,6 @@ in
           };
         }
       )
-    )
-  ];
-
-  den.schema.home.imports = [
-    (
-      { home, ... }:
-      lib.mkIf (home.class == "homeManager") {
-        instantiate = lib.mkDefault (
-          { pkgs, modules }:
-          inputs.home-manager.lib.homeManagerConfiguration {
-            inherit pkgs modules;
-            extraSpecialArgs = {
-              inherit inputs;
-              username = home.userName;
-              feltnermTheme = theme;
-            }
-            // lib.optionalAttrs (home.host != null && home.host ? intoAttr) {
-              # Preserve Den's osConfig for a standalone home bound to a known host.
-              osConfig = lib.attrByPath (home.host.intoAttr ++ [ "config" ]) null config.flake;
-            };
-          }
-        );
-      }
     )
   ];
 

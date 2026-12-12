@@ -4,14 +4,11 @@
   ...
 }:
 {
-  options.feltnerm = {
-    enable = lib.mkEnableOption "feltnerm";
-    theme = lib.mkOption {
-      description = "Global theme name for HM profiles.";
-      type = lib.types.str;
-      default = if feltnermTheme != null then feltnermTheme else "gruvbox-dark-hard";
-      example = "catppuccin-mocha";
-    };
+  imports = [
+    (lib.modules.importApply ./theme-option.nix {
+      defaultTheme = if feltnermTheme != null then feltnermTheme else "gruvbox-dark-hard";
+    })
+  ];
 
-  };
+  options.feltnerm.enable = lib.mkEnableOption "feltnerm";
 }
