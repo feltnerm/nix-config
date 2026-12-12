@@ -45,7 +45,10 @@ in
     ];
     homeManager = {
       imports = [ ../../modules/home-manager ];
-      disabledModules = [ ../../modules/home-manager/gui.nix ];
+      disabledModules = [
+        ../../modules/home-manager/gui.nix
+        ../../modules/home-manager/feltnerm/shell-tools.nix
+      ];
       nixpkgs.config.allowUnfree = true;
     };
   };

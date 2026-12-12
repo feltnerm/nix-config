@@ -10,6 +10,7 @@
         classes = [ "homeManager" ];
         includes = [
           den.aspects.desktop
+          den.aspects.home-shell
           { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; }
         ];
       };
@@ -25,6 +26,7 @@
         classes = [ "homeManager" ];
         includes = [
           den.aspects.desktop
+          den.aspects.home-shell
           { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; }
         ];
       };
@@ -35,6 +37,6 @@
   den.aspects.vm-base.nixos.imports = [ ../../modules/nixos/vm-base.nix ];
 
   # Same name on two systems: Den publishes homeConfigurations."mark@<system>".
-  den.homes.x86_64-linux.mark = { };
-  den.homes.aarch64-darwin.mark = { };
+  den.homes.x86_64-linux.mark.includes = [ den.aspects.home-shell ];
+  den.homes.aarch64-darwin.mark.includes = [ den.aspects.home-shell ];
 }

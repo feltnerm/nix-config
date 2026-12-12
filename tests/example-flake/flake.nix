@@ -162,7 +162,19 @@
             withDesktop = home.extendModules {
               modules = [ { feltnerm.home.gui.enable = true; } ];
             };
+            withShell = home.extendModules {
+              modules = [
+                {
+                  feltnerm.enable = true;
+                  programs.zsh.history.save = 42;
+                }
+              ];
+            };
           in
+          assert !home.config.programs.zsh.enable && !home.config.programs.tmux.enable;
+          assert withShell.config.programs.zsh.enable && withShell.config.programs.zsh.history.save == 42;
+          assert withShell.config.programs.tmux.prefix == "C-a" && withShell.config.programs.fzf.enable;
+          assert withShell.config.home.shellAliases.cp == "cp -i";
           assert !home.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.programs.firefox.enable && withDesktop.config.programs.ghostty.enable;

@@ -153,6 +153,30 @@ let
     && !c.programs.firefox.enable
     && !c.programs.ghostty.enable;
 
+  homeShellMatches =
+    c:
+    c.programs.zsh.enable
+    && c.programs.zsh.defaultKeymap == "viins"
+    && c.programs.zsh.history.save == 10000
+    && c.programs.readline.enable
+    && lib.hasInfix "set editing-mode vi" c.programs.readline.extraConfig
+    && c.programs.tmux.enable
+    && c.programs.tmux.prefix == "C-a"
+    && c.programs.fzf.enable
+    && c.programs.fzf.historyWidget.command == ""
+    && c.programs.mcfly.enable
+    && !c.programs.atuin.enable
+    && c.home.shellAliases.cp == "cp -i"
+    && c.home.sessionVariables.MCFLY_KEYBINDINGS_VI == "true";
+
+  homeShellDisabled =
+    c:
+    !c.programs.zsh.enable
+    && !c.programs.tmux.enable
+    && !c.programs.fzf.enable
+    && !c.programs.mcfly.enable
+    && !(c.home.shellAliases ? cp);
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -214,6 +238,7 @@ let
     }).config;
   testHome = synthetic.homeConfigurations."testuser@smoke";
   inlineHome = synthetic.homeConfigurations.inline.config;
+  shellHome = synthetic.homeConfigurations.shell-only.config;
   missing =
     (fixture.extendModules {
       modules = [ { den.hosts.x86_64-linux.missing = { }; } ];
@@ -274,6 +299,9 @@ in
             assert builtins.all (name: fontsMatch nixosConfigurations.${name}) hosts;
             assert !(virtmark.users.users ? mark) && !(virtmark ? home-manager);
             assert standaloneMatches linuxHome.config "/home/mark";
+            assert homeShellMatches linuxHome.config;
+            assert homeShellMatches nixosConfigurations.codemonkey.config.home-manager.users.mark;
+            assert homeShellMatches markbook.home-manager.users.mark;
             assert lib.hasSuffix ".drv" linuxHome.activationPackage.drvPath;
             assert builtins.all (
               name: lib.hasSuffix ".drv" nixosConfigurations.${name}.config.system.build.toplevel.drvPath
@@ -290,6 +318,9 @@ in
             assert desktopMatches hostOnly;
             assert homeDesktopDisabled hostOnly.home-manager.users.desktopuser;
             assert homeDesktopDisabled inlineHome && homeDesktopDisabled testHome.config;
+            assert homeShellDisabled inlineHome && homeShellDisabled testHost.home-manager.users.testuser;
+            assert homeShellMatches shellHome;
+            assert !shellHome.feltnerm.enable && !shellHome.programs.git.enable;
             assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
             assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
             assert testHost.environment.variables.DEN_HOST == "host-fallback";
