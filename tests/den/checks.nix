@@ -270,6 +270,10 @@ let
   developerHome = synthetic.homeConfigurations.developer-only.config;
   profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
+  hostWithTypo =
+    (fixture.extendModules {
+      modules = [ { den.hosts.x86_64-linux.typo.loadConfg = false; } ];
+    }).config.den.hosts.x86_64-linux.typo;
   missing =
     (fixture.extendModules {
       modules = [ { den.hosts.x86_64-linux.missing = { }; } ];
@@ -406,6 +410,8 @@ in
             assert
               inlineHome.home.username == "testuser" && !(inlineHome.home.sessionVariables ? DEN_SHARED_HOME);
             assert testHome.options ? age;
+            # Force the entity schema, not the later convention-file lookup.
+            assert !(builtins.tryEval (builtins.attrNames hostWithTypo)).success;
             assert !(builtins.tryEval missing.config.networking.hostName).success;
             pkgs.runCommand "den-conventions" { } "touch $out";
         }
