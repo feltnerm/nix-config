@@ -20,6 +20,7 @@
     ./features/home/developer.nix
     ./features/home/theme.nix
     ./features/home/yubikey.nix
+    ./features/accounts.nix
     ./features/vm.nix
   ];
 }

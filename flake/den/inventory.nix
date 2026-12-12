@@ -21,6 +21,7 @@ in
       users.mark = {
         classes = [ "homeManager" ];
         includes = markHome ++ [
+          den.aspects.zsh-account
           den.aspects.desktop
           { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; }
         ];
@@ -36,6 +37,7 @@ in
       users.mark = {
         classes = [ "homeManager" ];
         includes = markHome ++ [
+          den.aspects.zsh-account
           den.aspects.desktop
           { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; }
         ];

@@ -43,7 +43,18 @@ in
     users.account = {
       classes = [ "user" ];
       loadConfig = false;
-      includes = [ { nixos.environment.variables.DEN_UNACCEPTED_USER = "not forwarded"; } ];
+      includes = [
+        den.aspects.zsh-account
+        { nixos.environment.variables.DEN_UNACCEPTED_USER = "not forwarded"; }
+      ];
+    };
+    users.account-with-shell-override = {
+      classes = [ "user" ];
+      loadConfig = false;
+      includes = [
+        den.aspects.zsh-account
+        { user.shell = "/bin/sh"; }
+      ];
     };
   };
 
