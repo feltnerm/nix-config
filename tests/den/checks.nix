@@ -383,6 +383,7 @@ in
             assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
             assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
             assert testHost.environment.variables.DEN_HOST == "host-fallback";
+            assert smokeHost.options ? disko.devices;
             assert testHost.services.kanata.keyboards.internalKeyboard.devices == [ "/dev/input/fixture" ];
             assert !testHost.services.kanata.enable && !(testHost.systemd.services ? kanata-internalKeyboard);
             assert testHost.environment.variables.DEN_USER == "user-default";
