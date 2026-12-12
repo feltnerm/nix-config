@@ -1,5 +1,6 @@
 {
   den,
+  inputs,
   lib,
   ...
 }:
@@ -28,6 +29,7 @@ in
     includes = [
       {
         nixos = {
+          imports = [ inputs.disko.nixosModules.disko ];
           options.denSmoke = lib.mkOption { type = lib.types.str; };
           config.denSmoke = "inline-host";
         };
