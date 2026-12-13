@@ -16,12 +16,38 @@ USERNAME="$1"
 PUBKEY_FILE="$2"
 OUTPUT_ISO="${3:-seed.iso}"
 
-if [[ ! -f $PUBKEY_FILE ]]; then
-  echo "SSH public key file not found: $PUBKEY_FILE" >&2
+if [[ ! $USERNAME =~ ^[a-z_][a-z0-9_-]{0,31}$ || $USERNAME == root ]]; then
+  echo "Expected a non-root Linux account name (1–32 letters, digits, underscores, or hyphens; start with a lowercase letter or underscore)." >&2
   exit 1
 fi
 
-PUBKEY=$(cat "$PUBKEY_FILE")
+if [[ ! -f $PUBKEY_FILE || ! -r $PUBKEY_FILE ]]; then
+  echo "Cannot read SSH public key file: $PUBKEY_FILE" >&2
+  exit 1
+fi
+
+if ! command -v cloud-localds >/dev/null 2>&1; then
+  echo "cloud-localds not found. Use nix develop .#vm or install cloud-utils." >&2
+  exit 1
+fi
+
+if ! command -v ssh-keygen >/dev/null 2>&1; then
+  echo "ssh-keygen not found. Use nix develop .#vm or install OpenSSH." >&2
+  exit 1
+fi
+
+# Accept one plain public key. Drop the comment rather than embedding it in YAML.
+mapfile -t lines <"$PUBKEY_FILE"
+if ((${#lines[@]} != 1)); then
+  echo "Expected exactly one SSH public key in: $PUBKEY_FILE" >&2
+  exit 1
+fi
+read -r key_type key_blob _ <<<"${lines[0]}"
+if [[ ! $key_type =~ ^[a-zA-Z0-9@._+-]+$ || ! $key_blob =~ ^[a-zA-Z0-9+/]+=*$ ]] ||
+  ! ssh-keygen -l -f - <<<"$key_type $key_blob" >/dev/null 2>&1; then
+  echo "Invalid SSH public key: $PUBKEY_FILE" >&2
+  exit 1
+fi
 
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -29,25 +55,17 @@ trap 'rm -rf "$WORKDIR"' EXIT
 cat >"$WORKDIR/user-data" <<EOF
 #cloud-config
 users:
-  - name: $USERNAME
+  - name: '$USERNAME'
+    lock_passwd: true
     ssh_authorized_keys:
-      - $PUBKEY
-    sudo: ALL=(ALL) NOPASSWD:ALL
+      - '$key_type $key_blob'
+    sudo: 'ALL=(ALL) NOPASSWD:ALL'
     shell: /run/current-system/sw/bin/zsh
 ssh_pwauth: false
-chpasswd:
-  list: |
-    $USERNAME:*
-  expire: false
 EOF
 
 touch "$WORKDIR/meta-data"
 
-if ! command -v cloud-localds >/dev/null 2>&1; then
-  echo "cloud-localds not found. Install cloud-utils-growpart or cloud-image-utils." >&2
-  exit 1
-fi
-
-cloud-localds "$OUTPUT_ISO" "$WORKDIR/user-data" "$WORKDIR/meta-data"
+cloud-localds -- "$OUTPUT_ISO" "$WORKDIR/user-data" "$WORKDIR/meta-data"
 
 echo "Seed ISO created: $OUTPUT_ISO"

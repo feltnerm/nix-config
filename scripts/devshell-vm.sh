@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Helper functions for the feltnerm VM devshell
+_feltnerm_vm_scripts=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || return
 
 # build-vm <host> <output>
 # output: vm or vmWithBootLoader
@@ -26,7 +27,7 @@ build-vm() {
 }
 
 seed-cloud-init() {
-  scripts/cloud-init-seed.sh "${1:-mark}" "${2:-$HOME/.ssh/id_ed25519.pub}" "${3:-seed.iso}"
+  "$_feltnerm_vm_scripts/cloud-init-seed.sh" "${1:-mark}" "${2:-$HOME/.ssh/id_ed25519.pub}" "${3:-seed.iso}"
 }
 
 run-vm() {
