@@ -44,7 +44,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 ssh-keygen -q -t ed25519 -N '' -f "$workdir/id_ed25519"
-"$repo/scripts/cloud-init-seed.sh" mark "$workdir/id_ed25519.pub" "$workdir/seed.iso"
+# Exercise the dev shell helper outside the repository root.
+(
+  source "$repo/scripts/devshell-vm.sh"
+  cd "$workdir"
+  seed-cloud-init mark id_ed25519.pub seed.iso
+)
 
 # Keep the disk and launcher scratch files isolated from other VM runs.
 export NIX_DISK_IMAGE="$workdir/virtmark.qcow2" TMPDIR="$workdir" USE_TMPDIR=1
