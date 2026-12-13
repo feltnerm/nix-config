@@ -1,13 +1,24 @@
-{ pkgs }:
-let
+{
+  writeShellApplication,
+  fastfetch,
+  fortune,
+  cowsay,
+  ncurses,
+  coreutils,
+}:
+writeShellApplication {
   name = "screensaver";
-in
-pkgs.writeShellApplication {
-  inherit name;
   runtimeInputs = [
-    pkgs.fastfetch
-    pkgs.fortune
-    pkgs.cowsay
+    fastfetch
+    fortune
+    cowsay
+    ncurses # clear
+    coreutils # sleep
   ];
+  inheritPath = false;
   text = builtins.readFile ./screensaver.sh;
+  meta = {
+    description = "Display system information and fortunes in a terminal loop";
+    mainProgram = "screensaver";
+  };
 }

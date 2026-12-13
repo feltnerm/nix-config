@@ -1,12 +1,18 @@
-{ pkgs }:
-let
+{
+  writeShellApplication,
+  fortune,
+  cowsay,
+}:
+writeShellApplication {
   name = "greet";
-in
-pkgs.writeShellApplication {
-  inherit name;
   runtimeInputs = [
-    pkgs.fortune
-    pkgs.cowsay
+    fortune
+    cowsay
   ];
+  inheritPath = false;
   text = "fortune | cowsay -W 80";
+  meta = {
+    description = "Print a fortune with cowsay";
+    mainProgram = "greet";
+  };
 }
