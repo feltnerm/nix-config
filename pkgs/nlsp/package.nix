@@ -1,7 +1,13 @@
-{ pkgs }:
-let
+{ writeShellApplication, coreutils }:
+writeShellApplication {
   name = "nlsp";
-in
-pkgs.writeShellScriptBin name ''
-  tr '\r\n' ' ' < /dev/stdin
-''
+  runtimeInputs = [ coreutils ];
+  inheritPath = false;
+  text = ''
+    tr '\r\n' ' '
+  '';
+  meta = {
+    description = "Replace carriage returns and newlines with spaces";
+    mainProgram = "nlsp";
+  };
+}

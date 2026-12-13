@@ -1,11 +1,18 @@
-{ pkgs, ... }:
-let
+{
+  writeShellApplication,
+  bc,
+  coreutils,
+}:
+writeShellApplication {
   name = "year-progress";
-in
-pkgs.writeShellApplication {
-  inherit name;
   runtimeInputs = [
-    pkgs.bc
+    bc
+    coreutils
   ];
+  inheritPath = false;
   text = builtins.readFile ./year-progress.sh;
+  meta = {
+    description = "Draw a progress bar for the current year";
+    mainProgram = "year-progress";
+  };
 }
