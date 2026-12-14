@@ -18,6 +18,189 @@ let
   virtmark = nixosConfigurations.virtmark.config;
   linuxHome = homeConfigurations."mark@x86_64-linux";
 
+  kanataMatches =
+    name: keyboard:
+    let
+      c = nixosConfigurations.${name}.config;
+      k = c.services.kanata.keyboards.internalKeyboard;
+    in
+    c.services.kanata.enable
+    && c.hardware.uinput.enable
+    && c.systemd.services ? kanata-internalKeyboard
+    &&
+      c.systemd.services.kanata-internalKeyboard.serviceConfig.SupplementaryGroups == [
+        "input"
+        "uinput"
+      ]
+    && k.devices == [ "/dev/input/by-id/usb-Keychron_Keychron_${keyboard}-event-kbd" ]
+    && k.extraDefCfg == "process-unmapped-keys yes"
+    && lib.hasInfix "(deflayer symbols" k.config;
+
+  markbook = nixosConfigurations.markbook.config;
+  laptopDisabled =
+    c:
+    !c.services.tlp.enable
+    && !c.services.thermald.enable
+    && !(c.systemd.services ? tlp)
+    && !(c.systemd.services ? thermald);
+
+  bluetoothDisabled =
+    c: !c.hardware.bluetooth.enable && !c.services.blueman.enable && !(c.systemd.services ? bluetooth);
+
+  networkMatches =
+    name:
+    {
+      networkManager,
+      firewall,
+      dhcp,
+    }:
+    let
+      host = nixosConfigurations.${name};
+      n = host.config.networking;
+    in
+    !(host.options ? feltnerm.networking)
+    && n.networkmanager.enable == networkManager
+    && n.firewall.enable == firewall
+    && n.useDHCP == dhcp;
+
+  securityMatches =
+    name:
+    let
+      c = nixosConfigurations.${name}.config;
+      vm = name == "virtmark";
+    in
+    c.security.sudo.enable
+    && c.security.sudo.execWheelOnly
+    && c.security.sudo.wheelNeedsPassword == vm
+    && c.security.rtkit.enable
+    &&
+      c.nix.settings.allowed-users == [
+        "root"
+        "@wheel"
+      ]
+    &&
+      c.nix.settings.trusted-users == [
+        "root"
+        "mark"
+      ]
+    && c.services.openssh.enable
+    && c.services.openssh.settings.PermitRootLogin == "no"
+    && c.services.openssh.settings.PasswordAuthentication == !vm
+    && c.boot.initrd.network.ssh.enable
+    && !c.boot.initrd.network.enable;
+
+  desktopMatches =
+    c:
+    c.programs.hyprland.enable
+    && c.programs.hyprland.withUWSM
+    && c.programs.uwsm.enable
+    && c.programs.uwsm.waylandCompositors ? hyprland
+    && c.programs.hyprlock.enable
+    && c.security.pam.services ? hyprlock
+    && c.services.hypridle.enable
+    && c.services.gnome.gnome-keyring.enable
+    && c.security.polkit.enable
+    && !c.services.xserver.enable
+    && c.services.greetd.enable
+    && c.services.displayManager.regreet.enable
+    && c.services.greetd.settings.user == "greeter"
+    && lib.hasPrefix "Hyprland --config " c.services.greetd.settings.command
+    && c.xdg.portal.enable
+    && c.xdg.portal.wlr.enable
+    && c.services.pipewire.enable
+    && c.services.pipewire.alsa.enable
+    && c.services.pipewire.pulse.enable;
+
+  desktopDisabled =
+    c:
+    !c.programs.hyprland.enable
+    && !c.programs.uwsm.enable
+    && !c.programs.hyprlock.enable
+    && !c.services.greetd.enable
+    && !c.services.displayManager.regreet.enable
+    && !c.services.pipewire.enable
+    && !c.xdg.portal.enable;
+
+  fontsMatch =
+    host:
+    let
+      c = host.config;
+      inherit (host) pkgs;
+    in
+    c.fonts.fontconfig.enable
+    && c.fonts.enableDefaultPackages
+    && builtins.elem "Iosevka Nerd Font" c.fonts.fontconfig.defaultFonts.monospace
+    && builtins.elem pkgs.nerd-fonts.iosevka c.fonts.packages
+    && builtins.elem pkgs.xdg-utils c.environment.systemPackages;
+
+  homeDesktopMatches =
+    c:
+    c.wayland.windowManager.hyprland.enable
+    && !c.wayland.windowManager.hyprland.systemd.enable
+    && c.programs.firefox.enable
+    && c.programs.ghostty.enable
+    && c.programs.hyprlock.enable
+    && c.programs.waybar.enable
+    && c.services.hypridle.enable
+    && c.services.cliphist.enable
+    && c.services.mako.enable
+    && c.programs.firefox.profiles ? mark
+    && c.stylix.targets.firefox.profileNames == [ "mark" ];
+
+  homeDesktopDisabled =
+    c:
+    !c.wayland.windowManager.hyprland.enable
+    && !c.programs.firefox.enable
+    && !c.programs.ghostty.enable;
+
+  homeShellMatches =
+    c:
+    c.programs.zsh.enable
+    && c.programs.zsh.defaultKeymap == "viins"
+    && c.programs.zsh.history.save == 10000
+    && c.programs.readline.enable
+    && lib.hasInfix "set editing-mode vi" c.programs.readline.extraConfig
+    && c.programs.tmux.enable
+    && c.programs.tmux.prefix == "C-a"
+    && c.programs.fzf.enable
+    && c.programs.fzf.historyWidget.command == ""
+    && c.programs.mcfly.enable
+    && !c.programs.atuin.enable
+    && c.home.shellAliases.cp == "cp -i"
+    && c.home.sessionVariables.MCFLY_KEYBINDINGS_VI == "true";
+
+  homeShellDisabled =
+    c:
+    !c.programs.zsh.enable
+    && !c.programs.tmux.enable
+    && !c.programs.fzf.enable
+    && !c.programs.mcfly.enable
+    && !(c.home.shellAliases ? cp);
+
+  homeFeaturesMatch =
+    c: theme:
+    !c.feltnerm.enable
+    && c.editorconfig.enable
+    && c.programs.git.enable
+    && c.programs.gh.enable
+    && c.programs.jujutsu.enable
+    && c.programs.gpg.enable
+    && c.programs.home-manager.enable
+    && c.programs.ssh.enable
+    && c.programs.git.settings.user.name == "feltnerm"
+    && c.programs.git.signing.format == "ssh"
+    && c.programs.jujutsu.settings.user.name == c.programs.git.settings.user.name
+    && c.home.sessionVariables.CODE_HOME == "${c.home.homeDirectory}/code"
+    && c.programs.nixvim.enable
+    && c.programs.nixvim.plugins.codecompanion.enable
+    && toString c.programs.nixvim.nixpkgs.source == toString inputs.nixvim.inputs.nixpkgs
+    && c.programs.opencode.enable
+    && c.programs.opencode.settings.enabled_providers == [ "openai" ]
+    && c.stylix.enable
+    && lib.hasSuffix "/${theme}.yaml" (toString c.stylix.base16Scheme)
+    && c.services.yubikey-agent.enable
+    && !c.services.gpg-agent.enable;
+
   hostedMatches =
     name: stateVersion: theme:
     let
@@ -41,7 +224,8 @@ let
     && profile.home.homeDirectory == "/home/mark"
     && profile.home.stateVersion == "25.05"
     && profile.feltnerm.theme == theme
-    && profile.feltnerm.home.gui.enable
+    && homeDesktopMatches profile
+    && homeFeaturesMatch profile theme
     && profile.nixpkgs.config.allowUnfree;
 
   standaloneMatches =
@@ -50,7 +234,7 @@ let
     && c.home.homeDirectory == directory
     && c.home.stateVersion == "25.05"
     && c.feltnerm.theme == "catppuccin-mocha"
-    && !c.feltnerm.home.gui.enable
+    && homeDesktopDisabled c
     && c.nixpkgs.config.allowUnfree;
 
   # Keep the edge cases isolated from the production inventory.
@@ -62,9 +246,27 @@ let
   };
   synthetic = (fixture.extendModules { modules = [ ./synthetic.nix ]; }).config.flake;
   testHost = synthetic.nixosConfigurations.smoke.config;
-  testMac = synthetic.darwinConfigurations.smoke-mac.config;
+  hostOnly = synthetic.nixosConfigurations.desktop-host-only.config;
+  mac = synthetic.darwinConfigurations.smoke-mac;
+  testMac = mac.config;
+  macWithServices =
+    (mac.extendModules {
+      modules = [
+        {
+          homebrew.enable = true;
+          nix-homebrew.user = "macuser";
+          services.yabai.enable = true;
+          services.skhd.enable = true;
+          system.defaults.dock.autohide = false;
+        }
+      ];
+    }).config;
   testHome = synthetic.homeConfigurations."testuser@smoke";
   inlineHome = synthetic.homeConfigurations.inline.config;
+  shellHome = synthetic.homeConfigurations.shell-only.config;
+  developerHome = synthetic.homeConfigurations.developer-only.config;
+  profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
+  fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
   missing =
     (fixture.extendModules {
       modules = [ { den.hosts.x86_64-linux.missing = { }; } ];
@@ -73,52 +275,157 @@ in
 {
   perSystem =
     { pkgs, system, ... }:
-    lib.optionalAttrs (system == "x86_64-linux") {
-      checks.den-configurations =
-        assert config.systems == systems;
-        assert builtins.attrNames nixosConfigurations == hosts;
-        assert (config.flake.darwinConfigurations or { }) == { };
-        assert builtins.attrNames homeConfigurations == map (s: "mark@${s}") systems;
-        assert builtins.all (s: !((config.flake.legacyPackages.${s} or { }) ? homeConfigurations)) systems;
-        assert hostedMatches "codemonkey" "25.05" "catppuccin-mocha";
-        assert hostedMatches "markbook" "25.11" "catppuccin-latte";
-        assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
-        assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
-        assert
-          virtmark.services.openssh.enable && !virtmark.services.openssh.settings.PasswordAuthentication;
-        assert !(virtmark.users.users ? mark) && !(virtmark ? home-manager);
-        assert standaloneMatches linuxHome.config "/home/mark";
-        assert lib.hasSuffix ".drv" linuxHome.activationPackage.drvPath;
-        assert builtins.all (
-          name: lib.hasSuffix ".drv" nixosConfigurations.${name}.config.system.build.toplevel.drvPath
-        ) hosts;
-        assert lib.hasSuffix ".drv" virtmark.system.build.vm.drvPath;
-        assert lib.hasSuffix ".drv" virtmark.system.build.vmWithBootLoader.drvPath;
-        pkgs.runCommand "den-configurations" { } "touch $out";
+    {
+      checks =
+        lib.optionalAttrs (system == "x86_64-linux") {
+          den-configurations =
+            assert config.systems == systems;
+            assert builtins.attrNames nixosConfigurations == hosts;
+            assert (config.flake.darwinConfigurations or { }) == { };
+            assert builtins.attrNames homeConfigurations == map (s: "mark@${s}") systems;
+            assert builtins.all (s: !((config.flake.legacyPackages.${s} or { }) ? homeConfigurations)) systems;
+            assert hostedMatches "codemonkey" "25.05" "catppuccin-mocha";
+            assert hostedMatches "markbook" "25.11" "catppuccin-latte";
+            assert kanataMatches "codemonkey" "K3";
+            assert kanataMatches "markbook" "K2";
+            assert !virtmark.services.kanata.enable && !(virtmark.systemd.services ? kanata-internalKeyboard);
+            assert markbook.services.tlp.enable && markbook.services.thermald.enable;
+            assert markbook.systemd.services ? tlp && markbook.systemd.services ? thermald;
+            assert markbook.services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC == "performance";
+            assert markbook.services.tlp.settings.CPU_SCALING_GOVERNOR_ON_BAT == "powersave";
+            assert markbook.services.tlp.settings.CPU_ENERGY_PERF_POLICY_ON_AC == "performance";
+            assert markbook.services.tlp.settings.CPU_ENERGY_PERF_POLICY_ON_BAT == "power";
+            assert laptopDisabled nixosConfigurations.codemonkey.config && laptopDisabled virtmark;
+            assert markbook.hardware.bluetooth.enable && markbook.hardware.bluetooth.powerOnBoot;
+            assert markbook.services.blueman.enable && markbook.systemd.services ? bluetooth;
+            assert bluetoothDisabled nixosConfigurations.codemonkey.config && bluetoothDisabled virtmark;
+            assert builtins.all
+              (
+                name:
+                networkMatches name {
+                  networkManager = true;
+                  firewall = false;
+                  dhcp = false;
+                }
+              )
+              [
+                "codemonkey"
+                "markbook"
+              ];
+            assert networkMatches "virtmark" {
+              networkManager = false;
+              firewall = true;
+              dhcp = true;
+            };
+            assert builtins.elem 22 virtmark.networking.firewall.allowedTCPPorts;
+            assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
+            assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
+            assert builtins.all securityMatches hosts;
+            assert desktopMatches nixosConfigurations.codemonkey.config;
+            assert desktopMatches markbook;
+            assert desktopDisabled virtmark;
+            assert builtins.all (name: fontsMatch nixosConfigurations.${name}) hosts;
+            assert !(virtmark.users.users ? mark) && !(virtmark ? home-manager);
+            assert standaloneMatches linuxHome.config "/home/mark";
+            assert homeFeaturesMatch linuxHome.config "catppuccin-mocha";
+            assert homeShellMatches linuxHome.config;
+            assert homeShellMatches nixosConfigurations.codemonkey.config.home-manager.users.mark;
+            assert homeShellMatches markbook.home-manager.users.mark;
+            assert lib.hasSuffix ".drv" linuxHome.activationPackage.drvPath;
+            assert builtins.all (
+              name: lib.hasSuffix ".drv" nixosConfigurations.${name}.config.system.build.toplevel.drvPath
+            ) hosts;
+            assert lib.hasSuffix ".drv" virtmark.system.build.vm.drvPath;
+            assert lib.hasSuffix ".drv" virtmark.system.build.vmWithBootLoader.drvPath;
+            pkgs.runCommand "den-configurations" { } "touch $out";
 
-      checks.den-conventions =
-        assert testHost.networking.hostName == "override-hostname";
-        assert testHost.environment.variables.DEN_HOST == "host-fallback";
-        assert testHost.environment.variables.DEN_USER == "user-default";
-        assert testHost.users.users.testuser.description == "inline-user";
-        assert testHost.users.users.account.name == "account" && !(testHost.home-manager.users ? account);
-        assert !(testHost.environment.variables ? DEN_UNACCEPTED_USER);
-        assert !testHost.users.users.testuser.createHome;
-        assert testHost.home-manager.users.testuser.home.homeDirectory == "/custom-home";
-        assert
-          testHost.home-manager.users.testuser.home.sessionVariables.DEN_HOST_HOME == "host-home-fallback";
-        assert
-          testHost.home-manager.users.testuser.home.sessionVariables.DEN_SHARED_HOME == "shared-fallback";
-        assert testHome.config.home.sessionVariables.DEN_SHARED_HOME == "shared-fallback";
-        assert !(testHome.config.home.sessionVariables ? DEN_HOST_HOME);
-        assert testHome.config.home.sessionVariables.DEN_OS == "override-hostname";
-        assert testHome.config.home.sessionVariables.DEN_HOME == "inline-home";
-        assert
-          inlineHome.home.username == "testuser" && !(inlineHome.home.sessionVariables ? DEN_SHARED_HOME);
-        assert testMac.home-manager.users.macuser.home.homeDirectory == "/Users/macuser";
-        assert lib.hasSuffix ".drv" testMac.system.build.toplevel.drvPath;
-        assert builtins.hasAttr "age" testHome.options && !(testMac.home-manager.users.macuser ? age);
-        assert !(builtins.tryEval missing.config.networking.hostName).success;
-        pkgs.runCommand "den-conventions" { } "touch $out";
+          den-conventions =
+            assert testHost.networking.hostName == "override-hostname";
+            assert desktopDisabled testHost;
+            assert homeDesktopMatches testHost.home-manager.users.desktopuser;
+            assert homeDesktopDisabled testHost.home-manager.users.testuser;
+            assert desktopMatches hostOnly;
+            assert homeDesktopDisabled hostOnly.home-manager.users.desktopuser;
+            assert homeDesktopDisabled inlineHome && homeDesktopDisabled testHome.config;
+            assert homeShellDisabled inlineHome && homeShellDisabled testHost.home-manager.users.testuser;
+            assert homeShellMatches shellHome;
+            assert !shellHome.feltnerm.enable && !shellHome.programs.git.enable;
+            assert !shellHome.programs.gh.enable && !shellHome.programs.jujutsu.enable;
+            assert !shellHome.programs.gpg.enable && !shellHome.editorconfig.enable;
+            assert !profileToolsHome.feltnerm.enable;
+            assert
+              profileToolsHome.editorconfig.enable
+              && profileToolsHome.editorconfig.settings."*".end_of_line == "lf";
+            assert profileToolsHome.programs.git.enable && profileToolsHome.programs.jujutsu.enable;
+            assert !profileToolsHome.programs.gh.enable && !profileToolsHome.programs.ssh.enable;
+            assert profileToolsHome.programs.git.signing.format == "ssh";
+            assert profileToolsHome.programs.gpg.enable && profileToolsHome.services.gpg-agent.enable;
+            assert !profileToolsHome.services.yubikey-agent.enable;
+            assert !(profileToolsHome.home.sessionVariables ? CODE_HOME);
+            assert homeShellDisabled profileToolsHome;
+            assert !shellHome.programs.nixvim.enable && !shellHome.programs.opencode.enable;
+            assert !(shellHome.home.sessionVariables ? CODE_HOME) && !shellHome.services.yubikey-agent.enable;
+            assert developerHome.home.sessionVariables.CODE_HOME == "/home/testuser/code";
+            assert
+              !developerHome.programs.opencode.enable
+              && !developerHome.programs.nixvim.plugins.codecompanion.enable;
+            assert !developerHome.services.yubikey-agent.enable;
+            assert fidoHome.config.feltnerm.theme == "gruvbox-dark-hard";
+            assert lib.hasSuffix "/gruvbox-dark-hard.yaml" (toString fidoHome.config.stylix.base16Scheme);
+            assert !fidoHome.config.services.yubikey-agent.enable && fidoHome.config.services.gpg-agent.enable;
+            assert builtins.elem fidoHome.pkgs.yubikey-manager fidoHome.config.home.packages;
+            assert
+              !(fidoHome.pkgs ? libsk-libfido2)
+              || builtins.elem fidoHome.pkgs.libsk-libfido2 fidoHome.config.home.packages;
+            assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
+            assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
+            assert testHost.environment.variables.DEN_HOST == "host-fallback";
+            assert testHost.services.kanata.keyboards.internalKeyboard.devices == [ "/dev/input/fixture" ];
+            assert !testHost.services.kanata.enable && !(testHost.systemd.services ? kanata-internalKeyboard);
+            assert testHost.environment.variables.DEN_USER == "user-default";
+            assert testHost.users.users.testuser.description == "inline-user";
+            assert testHost.users.users.account.name == "account" && !(testHost.home-manager.users ? account);
+            assert !(testHost.environment.variables ? DEN_UNACCEPTED_USER);
+            assert !testHost.users.users.testuser.createHome;
+            assert testHost.home-manager.users.testuser.home.homeDirectory == "/custom-home";
+            assert
+              testHost.home-manager.users.testuser.home.sessionVariables.DEN_HOST_HOME == "host-home-fallback";
+            assert
+              testHost.home-manager.users.testuser.home.sessionVariables.DEN_SHARED_HOME == "shared-fallback";
+            assert testHome.config.home.sessionVariables.DEN_SHARED_HOME == "shared-fallback";
+            assert !(testHome.config.home.sessionVariables ? DEN_HOST_HOME);
+            assert testHome.config.home.sessionVariables.DEN_OS == "override-hostname";
+            assert testHome.config.home.sessionVariables.DEN_HOME == "inline-home";
+            assert
+              inlineHome.home.username == "testuser" && !(inlineHome.home.sessionVariables ? DEN_SHARED_HOME);
+            assert testHome.options ? age;
+            assert !(builtins.tryEval missing.config.networking.hostName).success;
+            pkgs.runCommand "den-conventions" { } "touch $out";
+        }
+        // {
+          den-darwin-defaults =
+            assert testMac.system.primaryUser == "macuser";
+            assert testMac.system.keyboard.enableKeyMapping && testMac.system.keyboard.remapCapsLockToEscape;
+            assert
+              testMac.system.defaults.dock.autohide && testMac.system.defaults.finder.AppleShowAllExtensions;
+            assert testMac.security.pam.services.sudo_local.touchIdAuth;
+            assert
+              testMac.nix.gc.interval.Hour == 4 && builtins.elem "@admin" testMac.nix.settings.trusted-users;
+            assert builtins.elem mac.pkgs.nerd-fonts.iosevka testMac.fonts.packages;
+            assert !testMac.homebrew.enable && !testMac.nix-homebrew.enable;
+            assert !testMac.services.yabai.enable && !testMac.services.skhd.enable;
+            assert testMac.home-manager.users.macuser.home.homeDirectory == "/Users/macuser";
+            assert homeDesktopDisabled testMac.home-manager.users.macuser;
+            assert !(testMac.home-manager.users.macuser ? age);
+            assert macWithServices.nix-homebrew.enable;
+            assert
+              !macWithServices.homebrew.onActivation.autoUpdate && macWithServices.homebrew.onActivation.upgrade;
+            assert macWithServices.homebrew.onActivation.cleanup == "none";
+            assert macWithServices.services.yabai.config.layout == "bsp";
+            assert lib.hasInfix "yabai -m window --focus west" macWithServices.services.skhd.skhdConfig;
+            assert !macWithServices.system.defaults.dock.autohide;
+            assert lib.hasSuffix ".drv" testMac.system.build.toplevel.drvPath;
+            pkgs.runCommand "den-darwin-defaults" { } "touch $out";
+        };
     };
 }
