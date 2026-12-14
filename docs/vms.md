@@ -33,6 +33,8 @@ seed-cloud-init mark ~/.ssh/id_ed25519.pub seed.iso
 QEMU_NET_OPTS=hostfwd=tcp:127.0.0.1:2222-:22 run-vm ./result -cdrom seed.iso
 ```
 
+The seed accepts one plain SSH public key and a non-root Linux username. It disables password logins and grants the seeded user passwordless sudo in the guest. Use it only for VMs you control.
+
 After the guest starts, connect from another terminal with `ssh -p 2222 mark@localhost`.
 
 ## Boot and SSH smoke test

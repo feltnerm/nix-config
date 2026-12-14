@@ -29,6 +29,7 @@ _: {
         nativeBuildInputs = with pkgs; [
           nix
           cloud-utils # provides cloud-localds
+          openssh # ssh-keygen for seed validation and the VM smoke test
         ];
         shellHook = ''
           echo "Welcome to feltnerm-vm"
