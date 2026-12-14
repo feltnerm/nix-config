@@ -61,6 +61,8 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
+    den.url = "github:denful/den/77802391d488bf01bf36b1710ac7f62fc180e476";
+
     nix-topology.url = "github:oddlama/nix-topology";
     pkgs-by-name-for-flake-parts.url = "github:drupol/pkgs-by-name-for-flake-parts";
     treefmt-nix.url = "github:numtide/treefmt-nix";
@@ -72,11 +74,6 @@
       ...
     }@inputs:
     flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [
-        "aarch64-darwin"
-        "x86_64-linux"
-      ];
-
       imports = [ ./flake ];
     };
 }

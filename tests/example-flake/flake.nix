@@ -1,5 +1,5 @@
 {
-  description = "Integration test for feltnerm/nix-config (minimal)";
+  description = "Smoke tests for feltnerm/nix-config";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -14,6 +14,24 @@
       feltnerm-config,
       ...
     }:
+    let
+      inherit (feltnerm-config.inputs)
+        darwin
+        home-manager
+        nix-homebrew
+        nixvim
+        stylix
+        ;
+      homeModule = {
+        imports = [
+          feltnerm-config.homeModules.default
+          nixvim.homeModules.nixvim
+          stylix.homeModules.stylix
+        ];
+        home.stateVersion = "25.05";
+        stylix.enable = false;
+      };
+    in
     {
       # Minimal NixOS configuration to validate downstream usage
       nixosConfigurations.test-minimal = nixpkgs.lib.nixosSystem {
@@ -25,8 +43,55 @@
         ];
       };
 
-      # Provide a simple check target for `nix flake check`
-      checks.x86_64-linux.example-build =
-        self.nixosConfigurations.test-minimal.config.system.build.toplevel;
+      homeConfigurations.testuser = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        extraSpecialArgs.feltnermTheme = null;
+        modules = [
+          homeModule
+          {
+            home.username = "testuser";
+            home.homeDirectory = "/home/testuser";
+          }
+        ];
+      };
+
+      darwinConfigurations.test-mac = darwin.lib.darwinSystem {
+        modules = [
+          feltnerm-config.darwinModules.default
+          nix-homebrew.darwinModules.nix-homebrew
+          home-manager.darwinModules.home-manager
+          {
+            nixpkgs.hostPlatform = "aarch64-darwin";
+            nixpkgs.overlays = [ feltnerm-config.overlays.default ];
+            system.stateVersion = 6;
+            system.primaryUser = "testuser";
+            users.users.testuser.home = "/Users/testuser";
+            home-manager = {
+              extraSpecialArgs.feltnermTheme = null;
+              users.testuser = homeModule;
+            };
+          }
+          ({ pkgs, ... }: { environment.systemPackages = [ pkgs.chuckscii ]; })
+        ];
+      };
+
+      checks.x86_64-linux = {
+        example-build = self.nixosConfigurations.test-minimal.config.system.build.toplevel;
+        example-home =
+          let
+            home = self.homeConfigurations.testuser;
+          in
+          assert home.config.programs.bash.enable;
+          assert home.config.feltnerm.theme == "gruvbox-dark-hard";
+          home.activationPackage;
+      };
+
+      checks.aarch64-darwin.example-darwin =
+        let
+          mac = self.darwinConfigurations.test-mac.config;
+        in
+        assert mac.system.defaults.dock.autohide;
+        assert mac.home-manager.users.testuser.home.homeDirectory == "/Users/testuser";
+        mac.system.build.toplevel;
     };
 }

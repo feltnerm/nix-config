@@ -1,6 +1,6 @@
 _: {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, system, ... }:
     {
       devShells.default = pkgs.mkShell {
         name = "feltnerm-dev";
@@ -19,7 +19,7 @@ _: {
           echo "  nix fmt                                 # format the repo"
           echo "  nix flake check                         # run flake checks"
           echo "  nix flake update                        # update inputs"
-          echo "  home-manager switch --flake .#mark"
+          echo "  home-manager switch --flake .#mark@${system}"
         '';
       };
 

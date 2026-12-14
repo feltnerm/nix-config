@@ -1,0 +1,76 @@
+{ inputs, lib, ... }:
+let
+  minimalHome = {
+    imports = [
+      inputs.nixvim.homeModules.nixvim
+      inputs.stylix.homeModules.stylix
+    ];
+    home.stateVersion = "25.05";
+    stylix.enable = false;
+  };
+in
+{
+  feltnerm.conventions = {
+    configsPath = ./configs;
+    userConfigsDirName = "accounts";
+    userHomeConfigsDirName = "profiles";
+    homeConfigsDirName = "shared";
+  };
+
+  den.hosts.x86_64-linux.smoke = {
+    includes = [
+      {
+        nixos = {
+          options.denSmoke = lib.mkOption { type = lib.types.str; };
+          config.denSmoke = "inline-host";
+        };
+      }
+    ];
+    users.testuser = {
+      classes = [ "homeManager" ];
+      includes = [ { user.description = "inline-user"; } ];
+    };
+    users.account = {
+      classes = [ "user" ];
+      loadConfig = false;
+      includes = [ { nixos.environment.variables.DEN_UNACCEPTED_USER = "not forwarded"; } ];
+    };
+  };
+
+  den.homes.x86_64-linux = {
+    inline = {
+      userName = "testuser";
+      loadConfig = false;
+      includes = [ { homeManager = minimalHome; } ];
+    };
+    "testuser@smoke".includes = [
+      {
+        homeManager = { osConfig, ... }: {
+          home.sessionVariables = {
+            DEN_OS = osConfig.networking.hostName;
+            DEN_HOME = "inline-home";
+          };
+        };
+      }
+    ];
+  };
+
+  den.hosts.aarch64-darwin.smoke-mac = {
+    loadConfig = false;
+    users.macuser = {
+      loadConfig = false;
+      loadHomeConfig = false;
+      loadSharedHomeConfig = false;
+      classes = [ "homeManager" ];
+      includes = [ { homeManager = minimalHome; } ];
+    };
+    includes = [
+      {
+        darwin.system = {
+          stateVersion = 6;
+          primaryUser = "macuser";
+        };
+      }
+    ];
+  };
+}
