@@ -4,20 +4,22 @@
   ...
 }:
 let
-  builders = {
-    nixos = inputs.nixpkgs.lib.nixosSystem;
-    darwin = inputs.darwin.lib.darwinSystem;
-  };
   homeDirectory =
     system: username:
     if lib.hasSuffix "-darwin" system then "/Users/${username}" else "/home/${username}";
-  supported = host: host != null && builtins.hasAttr (host.class or "external") builders;
+  supported =
+    host:
+    host != null
+    && builtins.elem (host.class or null) [
+      "nixos"
+      "darwin"
+    ];
 in
 {
   den.default = {
     nixos.imports = [
       ./system.nix
-      ../../modules/nixos/base.nix
+      ../../../modules/nixos/base.nix
       inputs.stylix.nixosModules.stylix
       inputs.agenix.nixosModules.default
       inputs.nix-topology.nixosModules.default
@@ -28,32 +30,10 @@ in
       inputs.agenix.darwinModules.default
     ];
     homeManager = {
-      imports = [ ../../modules/home-manager/base.nix ];
+      imports = [ ../../../modules/home-manager/base.nix ];
       nixpkgs.config.allowUnfree = true;
     };
   };
-
-  # Some unchanged config files use `inputs` to determine `imports`, so ordinary
-  # _module.args is too late. Den still supplies the modules and owns the outputs.
-  den.schema.host.imports = [
-    (
-      { host, ... }:
-      lib.mkIf (supported host) {
-        instantiate = lib.mkDefault (
-          args:
-          builders.${host.class} (
-            args
-            // {
-              specialArgs = {
-                inherit inputs;
-                hostname = host.name;
-              };
-            }
-          )
-        );
-      }
-    )
-  ];
 
   den.schema.host.includes = [
     (

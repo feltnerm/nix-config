@@ -1,7 +1,5 @@
-{ pkgs, ... }:
 {
   users.users.mark = {
-    shell = pkgs.zsh;
     extraGroups = [
       "wheel"
       "audio"

@@ -1,8 +1,4 @@
 {
-  inputs,
-  ...
-}:
-{
   # Markbook (MacBook Pro 13" Late 2013) main system config
   # Notes:
   # - Uses simple ext4 filesystem (see hardware.nix for disk setup)
@@ -10,11 +6,7 @@
   # - GUI via Hyprland + greetd; HiDPI scaling can be tuned in home-manager
   # - Kanata keyboard mapping included for external Keychron K2
 
-  imports = [
-    # MacBook Pro 11,1 specific hardware profile (falls back to common if unavailable)
-    inputs.hardware.nixosModules.apple-macbook-pro-11-1
-    ./hardware.nix
-  ];
+  imports = [ ./hardware.nix ];
 
   config = {
     boot.loader.systemd-boot.enable = true;
@@ -34,8 +26,6 @@
     # Networking basics
     networking.networkmanager.enable = true;
     networking.firewall.enable = false;
-
-    # User shell is set in user/mark.nix
 
     # Base services
     services.openssh.enable = true;

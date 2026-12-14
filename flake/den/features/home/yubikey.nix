@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   den.default.homeManager.imports = [
-    (lib.modules.importApply ../../modules/home-manager/yubikey-config.nix {
+    (lib.modules.importApply ../../../../modules/home-manager/yubikey-config.nix {
       enabled = config: config._module.args.feltnermHomeYubikey or false;
     })
   ];

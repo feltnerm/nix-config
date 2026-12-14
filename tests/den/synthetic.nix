@@ -1,5 +1,6 @@
 {
   den,
+  inputs,
   lib,
   ...
 }:
@@ -28,6 +29,7 @@ in
     includes = [
       {
         nixos = {
+          imports = [ inputs.disko.nixosModules.disko ];
           options.denSmoke = lib.mkOption { type = lib.types.str; };
           config.denSmoke = "inline-host";
         };
@@ -43,7 +45,18 @@ in
     users.account = {
       classes = [ "user" ];
       loadConfig = false;
-      includes = [ { nixos.environment.variables.DEN_UNACCEPTED_USER = "not forwarded"; } ];
+      includes = [
+        den.aspects.zsh-account
+        { nixos.environment.variables.DEN_UNACCEPTED_USER = "not forwarded"; }
+      ];
+    };
+    users.account-with-shell-override = {
+      classes = [ "user" ];
+      loadConfig = false;
+      includes = [
+        den.aspects.zsh-account
+        { user.shell = "/bin/sh"; }
+      ];
     };
   };
 

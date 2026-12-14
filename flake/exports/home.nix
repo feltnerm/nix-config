@@ -8,6 +8,6 @@
   ];
 
   flake.homeModules = {
-    default = ../modules/home-manager;
+    default = ../../modules/home-manager;
   };
 }

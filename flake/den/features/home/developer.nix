@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   den.default.homeManager.imports = [
-    (lib.modules.importApply ../../modules/home-manager/feltnerm/developer-config.nix {
+    (lib.modules.importApply ../../../../modules/home-manager/feltnerm/developer-config.nix {
       enableDeveloper = config: config._module.args.feltnermHomeDeveloper or false;
       enableAI = config: config._module.args.feltnermHomeAI or false;
     })

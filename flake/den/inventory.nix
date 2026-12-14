@@ -1,4 +1,9 @@
-{ den, lib, ... }:
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
 let
   markHome = [
     den.aspects.home-shell
@@ -15,12 +20,14 @@ in
   den.hosts.x86_64-linux = {
     codemonkey = {
       includes = [
+        { nixos.imports = [ inputs.disko.nixosModules.disko ]; }
         den.aspects.kanata
         den.aspects.desktop
       ];
       users.mark = {
         classes = [ "homeManager" ];
         includes = markHome ++ [
+          den.aspects.zsh-account
           den.aspects.desktop
           { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; }
         ];
@@ -28,6 +35,7 @@ in
     };
     markbook = {
       includes = [
+        { nixos.imports = [ inputs.hardware.nixosModules.apple-macbook-pro-11-1 ]; }
         den.aspects.kanata
         den.aspects.laptop
         den.aspects.bluetooth
@@ -36,6 +44,7 @@ in
       users.mark = {
         classes = [ "homeManager" ];
         includes = markHome ++ [
+          den.aspects.zsh-account
           den.aspects.desktop
           { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; }
         ];
@@ -43,8 +52,6 @@ in
     };
     virtmark.includes = [ den.aspects.vm-base ];
   };
-
-  den.aspects.vm-base.nixos.imports = [ ../../modules/nixos/vm-base.nix ];
 
   # Same name on two systems: Den publishes homeConfigurations."mark@<system>".
   den.homes.x86_64-linux.mark.includes = markHome;

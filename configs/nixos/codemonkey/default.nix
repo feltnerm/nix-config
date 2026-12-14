@@ -1,13 +1,6 @@
+{ pkgs, ... }:
 {
-  inputs,
-  pkgs,
-  ...
-}:
-{
-  imports = [
-    inputs.disko.nixosModules.disko
-    ./hardware.nix
-  ];
+  imports = [ ./hardware.nix ];
 
   config = {
     # Boot loader (EFI via systemd-boot)
@@ -25,8 +18,6 @@
     # Networking basics handled per host here
     networking.networkmanager.enable = true;
     networking.firewall.enable = false;
-
-    # User shell is set in user/mark.nix
 
     # Base services
     services.openssh.enable = true;
