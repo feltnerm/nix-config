@@ -1,7 +1,18 @@
 {
   # Select the OS and Home Manager classes independently at host and user scope.
   den.aspects.desktop = {
-    nixos.imports = [ ./nixos.nix ];
+    nixos =
+      { lib, pkgs, ... }:
+      {
+        services.greetd.enable = true;
+        services.pipewire.enable = true;
+        programs.hyprland.enable = true;
+
+        environment.systemPackages = lib.mkDefault [
+          pkgs.xdg-utils
+          pkgs.kitty
+        ];
+      };
     homeManager.imports = [ ./home-manager.nix ];
   };
 

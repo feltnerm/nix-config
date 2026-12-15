@@ -14,7 +14,6 @@
     ../../modules/features/bluetooth/den.nix
     ../../modules/features/security/den.nix
     ../../modules/features/desktop/den.nix
-    ../../modules/features/darwin/den.nix
     ../../modules/features/shell/den.nix
     ../../modules/features/git-tools/den.nix
     ../../modules/features/gpg/den.nix
