@@ -1,3 +1,6 @@
+# Explicit host/home registry. This file answers what exists; each host's
+# selection (which bundles it runs and which accounts it manages) lives next to
+# its config under configs/. `virtmark` is a small test host and stays inline.
 {
   den,
   inputs,
@@ -5,50 +8,15 @@
   ...
 }:
 let
-  markHome = [
-    den.aspects.home-shell
-    den.aspects.home-git-tools
-    den.aspects.home-gpg
-    den.aspects.home-editorconfig
-    den.aspects.home-developer
-    den.aspects.home-ai
-    den.aspects.home-editor
-    den.aspects.home-yubikey
-  ];
+  markHome = import ../../configs/home/mark/selection.nix { inherit den; };
 in
 {
   den.hosts.x86_64-linux = {
-    codemonkey = {
-      includes = [
-        { nixos.imports = [ inputs.disko.nixosModules.disko ]; }
-        den.aspects.kanata
-        den.aspects.desktop
-      ];
-      users.mark = {
-        classes = [ "homeManager" ];
-        includes = markHome ++ [
-          den.aspects.zsh-account
-          den.aspects.desktop
-          { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; }
-        ];
-      };
+    codemonkey = import ../../configs/nixos/codemonkey/selection.nix {
+      inherit den inputs lib;
     };
-    markbook = {
-      includes = [
-        { nixos.imports = [ inputs.hardware.nixosModules.apple-macbook-pro-11-1 ]; }
-        den.aspects.kanata
-        den.aspects.laptop
-        den.aspects.bluetooth
-        den.aspects.desktop
-      ];
-      users.mark = {
-        classes = [ "homeManager" ];
-        includes = markHome ++ [
-          den.aspects.zsh-account
-          den.aspects.desktop
-          { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; }
-        ];
-      };
+    markbook = import ../../configs/nixos/markbook/selection.nix {
+      inherit den inputs lib;
     };
     virtmark.includes = [ den.aspects.vm-base ];
   };
