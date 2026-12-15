@@ -6,7 +6,7 @@ _: {
 
   flake.nixosModules = {
     default = ../../modules/nixos;
-    vm-base = ../../modules/nixos/vm-base.nix;
+    vm-base = ../../modules/features/vm-base/nixos.nix;
   };
 
 }

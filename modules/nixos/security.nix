@@ -1,3 +1,0 @@
-{
-  imports = [ ./security/defaults.nix ];
-}

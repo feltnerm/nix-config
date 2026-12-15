@@ -103,7 +103,7 @@ let
 in
 {
   imports = [
-    (lib.modules.importApply ./ai-config.nix { inherit enableAI; })
+    (lib.modules.importApply ./ai.nix { inherit enableAI; })
     (lib.mkRenamedOptionModule
       [ "feltnerm" "developer" "git" "username" ]
       [ "feltnerm" "developer" "git" "identity" "username" ]

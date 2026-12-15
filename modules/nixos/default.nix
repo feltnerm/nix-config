@@ -1,14 +1,14 @@
 {
   imports = [
     ../features/desktop/nixos-option.nix
-    ./services
+    ../features/security/nixos-openssh.nix
 
-    ./security.nix
+    ../features/security/nixos-security.nix
     ./networking.nix
 
-    ./kanata.nix
-    ./laptop.nix
-    ./bluetooth.nix
+    ../features/kanata/nixos-option.nix
+    ../features/laptop/nixos-option.nix
+    ../features/bluetooth/nixos-option.nix
 
     ./base.nix
   ];

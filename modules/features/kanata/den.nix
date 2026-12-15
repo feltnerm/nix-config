@@ -1,6 +1,6 @@
 {
   den.aspects.kanata.nixos = {
-    imports = [ ../../../../modules/nixos/kanata/config.nix ];
+    imports = [ ./nixos.nix ];
 
     services.kanata.keyboards.internalKeyboard.extraDefCfg = "process-unmapped-keys yes";
   };
