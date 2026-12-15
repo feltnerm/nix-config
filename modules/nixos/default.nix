@@ -1,6 +1,6 @@
 {
   imports = [
-    ./gui
+    ../features/desktop/nixos-option.nix
     ./services
 
     ./security.nix

@@ -3,7 +3,7 @@
     ./feltnerm
     ./base.nix
     ./options.nix
-    ./gui.nix
+    ../features/desktop/home-option.nix
     ./stylix.nix
     ./yubikey.nix
   ];

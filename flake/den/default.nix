@@ -13,7 +13,7 @@
     ./features/hardware/laptop.nix
     ./features/hardware/bluetooth.nix
     ./features/security.nix
-    ./features/desktop.nix
+    ../../modules/features/desktop/den.nix
     ./features/darwin.nix
     ./features/home/shell.nix
     ./features/home/profile.nix
