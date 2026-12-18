@@ -19,7 +19,6 @@
         enable = true;
         ai = {
           enable = true;
-          provider.name = "openai";
         };
         git = {
           identity = {

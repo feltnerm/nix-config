@@ -181,79 +181,56 @@ in
     };
     ai = {
       enable = lib.mkEnableOption "ai";
-      provider = {
-        name = lib.mkOption {
-          description = ''
-            AI provider name. Selects built-in model and agent defaults.
-            Set to null to configure agents manually.
-          '';
-          type = lib.types.nullOr lib.types.str;
-          default = null;
-          example = "github-copilot";
+
+      copilot.enable = lib.mkEnableOption "GitHub Copilot completion";
+
+      local.enable = lib.mkEnableOption "local AI tooling (ollama, llama-cpp, llmfit)";
+
+      antigravity.enable = lib.mkEnableOption "antigravity-cli";
+
+      opencode = {
+        enable = lib.mkEnableOption "OpenCode CLI";
+
+        provider = {
+          name = lib.mkOption {
+            description = "Primary OpenCode provider name.";
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "github-copilot";
+          };
+          settings = lib.mkOption {
+            description = "Primary OpenCode provider settings.";
+            type = lib.types.attrs;
+            default = { };
+          };
         };
-        settings = lib.mkOption {
-          description = ''
-            Provider-specific settings passed directly to the provider block
-            (e.g. base URL, API version, extra options). Defaults to {}.
-          '';
+
+        providers = lib.mkOption {
+          description = "Additional OpenCode providers.";
+          type = lib.types.attrsOf (
+            lib.types.submodule {
+              options = {
+                settings = lib.mkOption {
+                  description = "Provider-specific settings (npm, name, options, models, etc.)";
+                  type = lib.types.attrs;
+                  default = { };
+                };
+                plugins = lib.mkOption {
+                  description = "OpenCode plugins required by this provider.";
+                  type = lib.types.listOf lib.types.str;
+                  default = [ ];
+                };
+              };
+            }
+          );
+          default = { };
+        };
+
+        agents = lib.mkOption {
+          description = "Raw OpenCode agent settings passed to programs.opencode.settings.agent.";
           type = lib.types.attrs;
           default = { };
         };
-      };
-      providers = lib.mkOption {
-        description = ''
-          Per-provider configuration for additional providers.
-          Each entry's settings are merged into programs.opencode.settings.provider.<name>
-          and plugins are aggregated into programs.opencode.settings.plugin.
-        '';
-        type = lib.types.attrsOf (
-          lib.types.submodule {
-            options = {
-              settings = lib.mkOption {
-                description = "Provider-specific settings (npm, name, options, models, etc.)";
-                type = lib.types.attrs;
-                default = { };
-              };
-              plugins = lib.mkOption {
-                description = "opencode plugins required by this provider.";
-                type = lib.types.listOf lib.types.str;
-                default = [ ];
-              };
-            };
-          }
-        );
-        default = { };
-      };
-      agents = lib.mkOption {
-        description = ''
-          Per-agent overrides merged on top of the active provider's built-in defaults.
-          Declared options (model, variant) default to null and inherit from the provider
-          profile. Any additional fields are passed through as-is.
-        '';
-        type = lib.types.attrsOf (
-          lib.types.submodule {
-            freeformType = lib.types.anything;
-            options = {
-              model = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "Model to use for this agent. null = inherit provider default.";
-              };
-              variant = lib.mkOption {
-                type = lib.types.nullOr (
-                  lib.types.enum [
-                    "low"
-                    "medium"
-                    "high"
-                  ]
-                );
-                default = null;
-                description = "Model variant/effort level. null = inherit provider default.";
-              };
-            };
-          }
-        );
-        default = { };
       };
     };
   };
@@ -341,20 +318,9 @@ in
             ++ (lib.optionals cfg.ai.enable [
               {
                 key = "<leader>at";
-                action = "<cmd>CodeCompanionChat Toggle<cr>";
+                action = "<cmd>CodeCompanionCLI<cr>";
                 options = {
-                  desc = "codecompanion chat toggle";
-                };
-              }
-              {
-                key = "<leader>ai";
-                mode = [
-                  "n"
-                  "v"
-                ];
-                action = "<cmd>CodeCompanion<cr>";
-                options = {
-                  desc = "codecompanion inline";
+                  desc = "codecompanion cli";
                 };
               }
               {
@@ -391,72 +357,16 @@ in
                 };
               }
             ])
-            ++ (lib.optionals config.programs.nixvim.plugins.opencode.enable [
+            ++ (lib.optionals (cfg.ai.enable && cfg.ai.copilot.enable) [
               {
-                key = "<leader>oa";
+                key = "<leader>ai";
                 mode = [
                   "n"
-                  "x"
+                  "v"
                 ];
-                action = "<cmd>lua require('opencode').ask('@this: ', { submit = true })<cr>";
+                action = "<cmd>CodeCompanion<cr>";
                 options = {
-                  desc = "opencode ask";
-                };
-              }
-              {
-                key = "<leader>ox";
-                mode = [
-                  "n"
-                  "x"
-                ];
-                action = "<cmd>lua require('opencode').select()<cr>";
-                options = {
-                  desc = "opencode select action";
-                };
-              }
-              {
-                key = "<leader>ot";
-                mode = "n";
-                action = "<cmd>lua require('opencode').toggle()<cr>";
-                options = {
-                  desc = "opencode toggle";
-                };
-              }
-              {
-                key = "<leader>or";
-                mode = [
-                  "n"
-                  "x"
-                ];
-                action = "v:lua.require'opencode'.operator('@this ')";
-                options = {
-                  desc = "opencode add range";
-                  expr = true;
-                };
-              }
-              {
-                key = "<leader>ol";
-                mode = "n";
-                action = "v:lua.require'opencode'.operator('@this ') .. '_'";
-                options = {
-                  desc = "opencode add line";
-                  expr = true;
-                };
-              }
-              {
-                key = "<leader>oU";
-                mode = "n";
-                action = "<cmd>lua require('opencode').command('session.half.page.up')<cr>";
-                options = {
-                  desc = "opencode scroll up";
-                };
-              }
-              {
-                key = "<leader>oD";
-                mode = "n";
-                action = "<cmd>lua require('opencode').command('session.half.page.down')<cr>";
-                options = {
-                  desc = "opencode scroll down";
+                  desc = "codecompanion inline";
                 };
               }
             ]);
@@ -532,37 +442,23 @@ in
             treesitter.grammarPackages = pkgs.vimPlugins.nvim-treesitter.passthru.allGrammars;
             # treesitter.grammarPackages = pkgs.vimPlugins.nvim-treesitter.withAllGrammars;
 
-            which-key =
-              lib.mkIf
-                (
-                  config.programs.nixvim.plugins.lsp.enable
-                  || config.programs.nixvim.plugins.opencode.enable
-                  || cfg.ai.enable
-                )
-                {
-                  settings.spec =
-                    (lib.optionals config.programs.nixvim.plugins.lsp.enable [
-                      {
-                        __unkeyed-1 = "<leader>sl";
-                        group = "LSP";
-                        icon = "󰒓 ";
-                      }
-                    ])
-                    ++ (lib.optionals cfg.ai.enable [
-                      {
-                        __unkeyed-1 = "<leader>a";
-                        group = "CodeCompanion";
-                        icon = "󰡣 ";
-                      }
-                    ])
-                    ++ (lib.optionals config.programs.nixvim.plugins.opencode.enable [
-                      {
-                        __unkeyed-1 = "<leader>o";
-                        group = "OpenCode";
-                        icon = "󰚩 ";
-                      }
-                    ]);
-                };
+            which-key = lib.mkIf (config.programs.nixvim.plugins.lsp.enable || cfg.ai.enable) {
+              settings.spec =
+                (lib.optionals config.programs.nixvim.plugins.lsp.enable [
+                  {
+                    __unkeyed-1 = "<leader>sl";
+                    group = "LSP";
+                    icon = "󰒓 ";
+                  }
+                ])
+                ++ (lib.optionals cfg.ai.enable [
+                  {
+                    __unkeyed-1 = "<leader>a";
+                    group = "CodeCompanion";
+                    icon = "󰡣 ";
+                  }
+                ]);
+            };
 
             telescope.keymaps = lib.mkIf config.programs.nixvim.plugins.lsp.enable {
               # search LSP (sub-group)
@@ -648,16 +544,7 @@ in
               };
             };
 
-            opencode = {
-              enable = lib.mkDefault cfg.ai.enable;
-              settings = {
-                # provider = {
-                #   enabled = lib.mkDefault "snacks";
-                # };
-              };
-            };
-
-            copilot-lua = lib.mkIf (cfg.ai.enable && cfg.ai.provider.name == "github-copilot") {
+            copilot-lua = lib.mkIf (cfg.ai.enable && cfg.ai.copilot.enable) {
               enable = lib.mkDefault true;
               settings = {
                 # let blink take over
@@ -670,7 +557,7 @@ in
               };
             };
 
-            blink-copilot.enable = lib.mkDefault (cfg.ai.enable && cfg.ai.provider.name == "github-copilot");
+            blink-copilot.enable = lib.mkDefault (cfg.ai.enable && cfg.ai.copilot.enable);
             blink-cmp = {
               enable = lib.mkDefault true;
               # keymaps / completion inspired by intellij
@@ -684,7 +571,7 @@ in
                     "snippets"
                     "path"
                   ]
-                  ++ lib.optionals (cfg.ai.enable && cfg.ai.provider.name == "github-copilot") [ "copilot" ]
+                  ++ lib.optionals (cfg.ai.enable && cfg.ai.copilot.enable) [ "copilot" ]
                   ++ [
                     "buffer"
                   ];
@@ -696,8 +583,8 @@ in
 
                     # Adjust Copilot's rank as needed (e.g., lower it to prevent it from
                     # obscuring all other suggestions, which is common practice).
-                    copilot = lib.mkIf (cfg.ai.provider.name == "github-copilot") {
-                      enabled = lib.mkDefault cfg.ai.enable;
+                    copilot = lib.mkIf cfg.ai.copilot.enable {
+                      enabled = lib.mkDefault (cfg.ai.enable && cfg.ai.copilot.enable);
                       name = "copilot";
                       module = "blink-copilot";
                       async = true;
