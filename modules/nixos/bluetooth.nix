@@ -1,15 +1,7 @@
 { config, lib, ... }:
-let
-  cfg = config.feltnerm.bluetooth;
-in
 {
-  options.feltnerm.bluetooth = {
-    enable = lib.mkEnableOption "bluetooth support";
-  };
+  options.feltnerm.bluetooth.enable = lib.mkEnableOption "bluetooth support";
 
-  config = lib.mkIf cfg.enable {
-    hardware.bluetooth.enable = true;
-    hardware.bluetooth.powerOnBoot = lib.mkDefault true;
-    services.blueman.enable = true;
-  };
+  # Preserve the option for consumers of nixosModules.default.
+  config = lib.mkIf config.feltnerm.bluetooth.enable (import ./bluetooth/config.nix { inherit lib; });
 }
