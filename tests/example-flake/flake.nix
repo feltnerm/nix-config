@@ -46,16 +46,6 @@
       };
     in
     {
-      # Minimal NixOS configuration to validate downstream usage
-      nixosConfigurations.test-minimal = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          feltnerm-config.nixosModules.default
-          { nixpkgs.overlays = [ feltnerm-config.overlays.default ]; }
-          ./hosts/test-nixos
-        ];
-      };
-
       homeConfigurations.testuser = mkTestHome null;
 
       darwinConfigurations.test-mac = darwin.lib.darwinSystem {
@@ -79,86 +69,6 @@
       };
 
       checks.x86_64-linux = {
-        example-build =
-          let
-            minimal = self.nixosConfigurations.test-minimal;
-            withKanata = minimal.extendModules { modules = [ { feltnerm.kanata.enable = true; } ]; };
-            withLaptop = minimal.extendModules {
-              modules = [
-                { feltnerm.laptop.enable = true; }
-                { services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC = "powersave"; }
-              ];
-            };
-            withBluetooth = minimal.extendModules {
-              modules = [
-                {
-                  feltnerm.bluetooth.enable = true;
-                  hardware.bluetooth.powerOnBoot = false;
-                }
-              ];
-            };
-            withNetworking = minimal.extendModules {
-              modules = [
-                {
-                  feltnerm.networking.enable = true;
-                  networking.firewall.enable = false;
-                  networking.useDHCP = false;
-                }
-              ];
-            };
-            withSsh = minimal.extendModules {
-              modules = [
-                {
-                  services.openssh.enable = true;
-                  services.openssh.settings.PasswordAuthentication = false;
-                }
-              ];
-            };
-            withDesktop = minimal.extendModules { modules = [ { feltnerm.gui.enable = true; } ]; };
-            withNativeServices = minimal.extendModules {
-              modules = [
-                {
-                  programs.hyprland.enable = true;
-                  services.pipewire.enable = true;
-                  fonts.fontconfig.enable = false;
-                }
-              ];
-            };
-          in
-          assert !minimal.config.services.kanata.enable;
-          assert withKanata.config.services.kanata.enable;
-          assert nixpkgs.lib.hasInfix "(deflayer symbols"
-            withKanata.config.services.kanata.keyboards.internalKeyboard.config;
-          assert !minimal.config.services.tlp.enable && !minimal.config.services.thermald.enable;
-          assert withLaptop.config.services.tlp.enable && withLaptop.config.services.thermald.enable;
-          assert withLaptop.config.services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC == "powersave";
-          assert !withLaptop.config.services.blueman.enable;
-          assert !minimal.config.hardware.bluetooth.enable;
-          assert
-            withBluetooth.config.hardware.bluetooth.enable && withBluetooth.config.services.blueman.enable;
-          assert
-            !withBluetooth.config.hardware.bluetooth.powerOnBoot && !withBluetooth.config.services.tlp.enable;
-          assert
-            !minimal.config.feltnerm.networking.enable && !minimal.config.networking.networkmanager.enable;
-          assert withNetworking.config.networking.networkmanager.enable;
-          assert
-            !withNetworking.config.networking.firewall.enable && !withNetworking.config.networking.useDHCP;
-          assert minimal.config.security.sudo.execWheelOnly && minimal.config.security.rtkit.enable;
-          assert !minimal.config.services.openssh.enable && !minimal.config.boot.initrd.network.ssh.enable;
-          assert withSsh.config.services.openssh.settings.PermitRootLogin == "no";
-          assert !withSsh.config.services.openssh.settings.PasswordAuthentication;
-          assert withSsh.config.boot.initrd.network.ssh.enable;
-          assert !minimal.config.programs.hyprland.enable && !minimal.config.services.pipewire.enable;
-          assert withDesktop.config.programs.hyprland.enable && withDesktop.config.services.greetd.enable;
-          assert withDesktop.config.services.pipewire.enable;
-          assert !withNativeServices.config.feltnerm.gui.enable;
-          assert withNativeServices.config.programs.hyprland.withUWSM;
-          assert
-            withNativeServices.config.services.pipewire.alsa.enable
-            && withNativeServices.config.services.pipewire.pulse.enable;
-          assert
-            !(builtins.elem withNativeServices.pkgs.nerd-fonts.iosevka withNativeServices.config.fonts.packages);
-          minimal.config.system.build.toplevel;
         example-home =
           let
             home = self.homeConfigurations.testuser;

@@ -5,7 +5,7 @@
 }:
 {
   imports = [
-    (lib.modules.importApply ./theme-option.nix {
+    (lib.modules.importApply ../features/theme/option.nix {
       defaultTheme = if feltnermTheme != null then feltnermTheme else "gruvbox-dark-hard";
     })
   ];
