@@ -23,16 +23,23 @@ jobs:
           primary-key: nix-checks-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
           restore-prefixes-first-match: |
             nix-checks-${{ runner.os }}-${{ runner.arch }}-
-      - name: downstream NixOS smoke test
+      - name: Downstream NixOS and Home Manager smoke tests
         if: runner.os == 'Linux'
         working-directory: tests/example-flake
         run: nix flake check --no-update-lock-file --no-write-lock-file
+      - name: Downstream Darwin smoke test
+        if: runner.os == 'macOS'
+        working-directory: tests/example-flake
+        run: nix eval --no-update-lock-file --no-write-lock-file --raw .#checks.aarch64-darwin.example-darwin.drvPath
       - name: Flake check (all-system evaluation, native Linux builds)
         if: runner.os == 'Linux'
         run: nix flake check --all-systems --no-update-lock-file --no-write-lock-file --show-trace
       - name: Flake check (native macOS)
         if: runner.os == 'macOS'
         run: nix flake check --no-update-lock-file --no-write-lock-file --show-trace
+      - name: Evaluate the published standalone macOS home
+        if: runner.os == 'macOS'
+        run: nix eval --no-update-lock-file --no-write-lock-file --raw '.#homeConfigurations."mark@aarch64-darwin".activationPackage.drvPath'
       - name: flake checker
         if: runner.os == 'Linux'
         uses: DeterminateSystems/flake-checker-action@main

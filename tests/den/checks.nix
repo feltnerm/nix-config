@@ -1,0 +1,124 @@
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
+let
+  inherit (config.flake) nixosConfigurations homeConfigurations;
+  hosts = [
+    "codemonkey"
+    "markbook"
+    "virtmark"
+  ];
+  systems = [
+    "aarch64-darwin"
+    "x86_64-linux"
+  ];
+  virtmark = nixosConfigurations.virtmark.config;
+  linuxHome = homeConfigurations."mark@x86_64-linux";
+
+  hostedMatches =
+    name: stateVersion: theme:
+    let
+      c = nixosConfigurations.${name}.config;
+      account = c.users.users.mark;
+      hm = c.home-manager;
+      profile = hm.users.mark;
+    in
+    c.networking.hostName == name
+    && c.system.stateVersion == stateVersion
+    && c.users.groups ? mark
+    && account.isNormalUser
+    && account.createHome
+    && account.home == "/home/mark"
+    && builtins.elem "mark" account.extraGroups
+    && builtins.elem "wheel" account.extraGroups
+    && !hm.useGlobalPkgs
+    && hm.useUserPackages
+    && hm.backupFileExtension == "bak"
+    && profile.home.username == "mark"
+    && profile.home.homeDirectory == "/home/mark"
+    && profile.home.stateVersion == "25.05"
+    && profile.feltnerm.theme == theme
+    && profile.feltnerm.home.gui.enable
+    && profile.nixpkgs.config.allowUnfree;
+
+  standaloneMatches =
+    c: directory:
+    c.home.username == "mark"
+    && c.home.homeDirectory == directory
+    && c.home.stateVersion == "25.05"
+    && c.feltnerm.theme == "catppuccin-mocha"
+    && !c.feltnerm.home.gui.enable
+    && c.nixpkgs.config.allowUnfree;
+
+  # Keep the edge cases isolated from the production inventory.
+  fixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
+    imports = [
+      ../../flake/den
+      inputs.home-manager.flakeModules.default
+    ];
+  };
+  synthetic = (fixture.extendModules { modules = [ ./synthetic.nix ]; }).config.flake;
+  testHost = synthetic.nixosConfigurations.smoke.config;
+  testMac = synthetic.darwinConfigurations.smoke-mac.config;
+  testHome = synthetic.homeConfigurations."testuser@smoke";
+  inlineHome = synthetic.homeConfigurations.inline.config;
+  missing =
+    (fixture.extendModules {
+      modules = [ { den.hosts.x86_64-linux.missing = { }; } ];
+    }).config.flake.nixosConfigurations.missing;
+in
+{
+  perSystem =
+    { pkgs, system, ... }:
+    lib.optionalAttrs (system == "x86_64-linux") {
+      checks.den-configurations =
+        assert config.systems == systems;
+        assert builtins.attrNames nixosConfigurations == hosts;
+        assert (config.flake.darwinConfigurations or { }) == { };
+        assert builtins.attrNames homeConfigurations == map (s: "mark@${s}") systems;
+        assert builtins.all (s: !((config.flake.legacyPackages.${s} or { }) ? homeConfigurations)) systems;
+        assert hostedMatches "codemonkey" "25.05" "catppuccin-mocha";
+        assert hostedMatches "markbook" "25.11" "catppuccin-latte";
+        assert virtmark.networking.hostName == "virtmark" && virtmark.system.stateVersion == "25.11";
+        assert virtmark.services.cloud-init.enable && virtmark.services.qemuGuest.enable;
+        assert
+          virtmark.services.openssh.enable && !virtmark.services.openssh.settings.PasswordAuthentication;
+        assert !(virtmark.users.users ? mark) && !(virtmark ? home-manager);
+        assert standaloneMatches linuxHome.config "/home/mark";
+        assert lib.hasSuffix ".drv" linuxHome.activationPackage.drvPath;
+        assert builtins.all (
+          name: lib.hasSuffix ".drv" nixosConfigurations.${name}.config.system.build.toplevel.drvPath
+        ) hosts;
+        assert lib.hasSuffix ".drv" virtmark.system.build.vm.drvPath;
+        assert lib.hasSuffix ".drv" virtmark.system.build.vmWithBootLoader.drvPath;
+        pkgs.runCommand "den-configurations" { } "touch $out";
+
+      checks.den-conventions =
+        assert testHost.networking.hostName == "override-hostname";
+        assert testHost.environment.variables.DEN_HOST == "host-fallback";
+        assert testHost.environment.variables.DEN_USER == "user-default";
+        assert testHost.users.users.testuser.description == "inline-user";
+        assert testHost.users.users.account.name == "account" && !(testHost.home-manager.users ? account);
+        assert !(testHost.environment.variables ? DEN_UNACCEPTED_USER);
+        assert !testHost.users.users.testuser.createHome;
+        assert testHost.home-manager.users.testuser.home.homeDirectory == "/custom-home";
+        assert
+          testHost.home-manager.users.testuser.home.sessionVariables.DEN_HOST_HOME == "host-home-fallback";
+        assert
+          testHost.home-manager.users.testuser.home.sessionVariables.DEN_SHARED_HOME == "shared-fallback";
+        assert testHome.config.home.sessionVariables.DEN_SHARED_HOME == "shared-fallback";
+        assert !(testHome.config.home.sessionVariables ? DEN_HOST_HOME);
+        assert testHome.config.home.sessionVariables.DEN_OS == "override-hostname";
+        assert testHome.config.home.sessionVariables.DEN_HOME == "inline-home";
+        assert
+          inlineHome.home.username == "testuser" && !(inlineHome.home.sessionVariables ? DEN_SHARED_HOME);
+        assert testMac.home-manager.users.macuser.home.homeDirectory == "/Users/macuser";
+        assert lib.hasSuffix ".drv" testMac.system.build.toplevel.drvPath;
+        assert builtins.hasAttr "age" testHome.options && !(testMac.home-manager.users.macuser ? age);
+        assert !(builtins.tryEval missing.config.networking.hostName).success;
+        pkgs.runCommand "den-conventions" { } "touch $out";
+    };
+}

@@ -1,34 +1,26 @@
 # Homes
 
-Generic instructions for adding and using Home Manager configurations in this repo.
+[Den's inventory](../flake/den/inventory.nix) declares both standalone homes and the users whose homes are managed by a host. Both use `configs/home/<user>/default.nix`; integrated users also load `configs/<class>/<host>/home/<user>.nix`. See [Den conventions](den-conventions.md) for fallback paths and per-layer opt-outs.
 
-## Overview
-- Home configs live under `configs/home/<user>/` and `modules/home-manager/...`
-- Managed via flakes and integrated with NixOS or Darwin as appropriate
+## Standalone homes
 
-## Add a New Home
-1. Create `configs/home/<user>/default.nix`
-2. Reference shared modules from `modules/home-manager/...` as needed
-3. Add flake outputs in `flake/home.nix` (if not already templated)
+The two `mark` profiles are published at the top level. Use the selector for your platform:
 
-## Activate on NixOS
 ```sh
-home-manager switch --flake .#<user>@<host>
-```
-Prereqs: Home Manager installed and enabled for the target user.
-
-## Activate on macOS (Darwin)
-```sh
-darwin-rebuild switch --flake .#darwin
-# Or user-specific:
-home-manager switch --flake .#<user>@darwin
+home-manager switch --flake '.#mark@x86_64-linux'    # Linux
+home-manager switch --flake '.#mark@aarch64-darwin'  # Apple Silicon
 ```
 
-## Common Tasks
-- Update packages: edit module options under `modules/home-manager/*`
-- Add CLI tools: extend `programs.*` entries
-- Theme: adjust Stylix/Catppuccin options in `modules/home-manager/stylix.nix`
+Use `home-manager build` in place of `switch` to build without activating. The former `legacyPackages.<system>.homeConfigurations.mark` outputs have been removed.
 
-## Notes
-- For user-specific tweaks, document in `configs/home/<user>/README.md`
-- See `flake/home.nix` for available outputs and variants
+To add a standalone profile, declare `den.homes.<system>.<name>` in the inventory and add its shared home module. Den appends `@<system>` to the output names when the same name is declared on more than one system.
+
+## Integrated homes
+
+Declare the user under `den.hosts.<system>.<host>.users` with `classes = [ "homeManager" ];`. Rebuild the host to activate its integrated home; it is not a separate standalone output.
+
+```sh
+sudo nixos-rebuild switch --flake '.#markbook'
+```
+
+On a declared Darwin host, use `darwin-rebuild switch --flake '.#<host>'` instead. No Darwin host is currently declared in this flake.
