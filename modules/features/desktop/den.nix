@@ -13,7 +13,7 @@
           pkgs.kitty
         ];
       };
-    homeManager.imports = [ ./home-manager.nix ];
+    homeManager.imports = [ ../../home-manager/desktop/enable.nix ];
   };
 
   # Preserve the native-option guards even on hosts that don't select desktop.

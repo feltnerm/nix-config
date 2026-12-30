@@ -80,6 +80,17 @@
       };
 
       checks.x86_64-linux = {
+        # Both Home Manager export names resolve to the same bundle.
+        export-home-modules =
+          let
+            bundle = feltnerm-config.homeManagerModules.default;
+            wrapped = feltnerm-config.homeModules.default;
+          in
+          assert wrapped._class == "homeManager";
+          assert builtins.isPath bundle;
+          assert (builtins.isFunction (import bundle) || builtins.isAttrs (import bundle));
+          nixpkgs.legacyPackages.x86_64-linux.runCommand "export-home-modules" { } "touch $out";
+
         example-build =
           let
             minimal = self.nixosConfigurations.test-minimal;

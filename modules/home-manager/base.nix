@@ -14,11 +14,11 @@
 
     ./alacritty.nix
     ./atuin.nix
+    ./desktop/firefox.nix
+    ./desktop/hyprland.nix
     ./editorconfig.nix
-    ./firefox.nix
-    ./git.nix
+    ./git
     ./gpg.nix
-    ./hyprland.nix
     ./nixvim.nix
     ./readline.nix
 

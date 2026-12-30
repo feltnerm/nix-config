@@ -1,14 +1,9 @@
 { lib, ... }:
 {
-  den.default.homeManager.imports = [
-    (lib.modules.importApply ./home-manager.nix {
-      enableDeveloper = config: config._module.args.feltnermHomeDeveloper or false;
-      enableAI = config: config._module.args.feltnermHomeAI or false;
-    })
-  ];
+  den.default.homeManager.imports = [ ../../home-manager/developer/default.nix ];
 
-  # The shared modules declare settings even on unselected homes. These args
-  # are private, per-home activation markers; the plain export uses its flags.
-  den.aspects.home-developer.homeManager._module.args.feltnermHomeDeveloper = true;
-  den.aspects.home-ai.homeManager._module.args.feltnermHomeAI = true;
+  # Selecting the aspect enables the developer/AI options for that home. The
+  # module declares its options even on unselected homes and gates on config.
+  den.aspects.home-developer.homeManager.feltnerm.developer.enable = lib.mkDefault true;
+  den.aspects.home-ai.homeManager.feltnerm.developer.ai.enable = lib.mkDefault true;
 }

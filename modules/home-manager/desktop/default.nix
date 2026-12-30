@@ -13,5 +13,5 @@ in
   };
 
   # Preserve the legacy toggle for consumers of homeModules.default.
-  config = lib.mkIf cfg.enable (import ./home-manager.nix);
+  config = lib.mkIf cfg.enable (import ./enable.nix);
 }

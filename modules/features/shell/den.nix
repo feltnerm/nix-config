@@ -1,3 +1,3 @@
 {
-  den.aspects.home-shell.homeManager.imports = [ ./home-manager.nix ];
+  den.aspects.home-shell.homeManager.imports = [ ../../home-manager/shell.nix ];
 }

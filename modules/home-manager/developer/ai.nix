@@ -1,4 +1,3 @@
-{ enableAI }:
 {
   config,
   lib,
@@ -23,7 +22,7 @@ let
   ) mcpCfg.servers;
 in
 {
-  config = lib.mkIf (enableAI config) {
+  config = lib.mkIf config.feltnerm.developer.ai.enable {
     programs.nixvim.plugins.codecompanion = {
       enable = lib.mkDefault true;
       settings = {

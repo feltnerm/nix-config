@@ -1,4 +1,3 @@
-{ enableDeveloper, enableAI }:
 {
   config,
   lib,
@@ -103,7 +102,7 @@ let
 in
 {
   imports = [
-    (lib.modules.importApply ./ai.nix { inherit enableAI; })
+    ./ai.nix
     (lib.mkRenamedOptionModule
       [ "feltnerm" "developer" "git" "username" ]
       [ "feltnerm" "developer" "git" "identity" "username" ]
@@ -236,9 +235,9 @@ in
     };
   };
 
-  config = lib.mkIf (enableDeveloper config) (
+  config = lib.mkIf config.feltnerm.developer.enable (
     let
-      aiEnabled = enableAI config;
+      aiEnabled = config.feltnerm.developer.ai.enable;
       gitUserSettings = mkGitUserSettings cfg.git.identity;
       jujutsuUserSettings = mkJujutsuUserSettings cfg.git.identity;
     in
