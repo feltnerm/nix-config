@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   imports = [
-    (lib.modules.importApply ./yubikey-config.nix {
+    (lib.modules.importApply ../features/yubikey/home-manager.nix {
       enabled = config: config.feltnerm.enable && config.feltnerm.yubikey.enable;
     })
   ];
