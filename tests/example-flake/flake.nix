@@ -46,6 +46,17 @@
       };
     in
     {
+      # Minimal NixOS configuration to validate downstream usage of the
+      # Den-free native bundle.
+      nixosConfigurations.test-minimal = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          feltnerm-config.nixosModules.default
+          { nixpkgs.overlays = [ feltnerm-config.overlays.default ]; }
+          ./hosts/test-nixos
+        ];
+      };
+
       homeConfigurations.testuser = mkTestHome null;
 
       darwinConfigurations.test-mac = darwin.lib.darwinSystem {
@@ -69,6 +80,48 @@
       };
 
       checks.x86_64-linux = {
+        example-build =
+          let
+            minimal = self.nixosConfigurations.test-minimal;
+            withSsh = minimal.extendModules { modules = [ { services.openssh.enable = true; } ]; };
+            withDesktop = minimal.extendModules {
+              modules = [ { programs.hyprland.enable = true; } ];
+            };
+            withVm = minimal.extendModules { modules = [ feltnerm-config.nixosModules.vm-base ]; };
+          in
+          # Baseline policy is always applied.
+          assert minimal.config.security.sudo.execWheelOnly;
+          assert minimal.config.security.rtkit.enable;
+          assert builtins.elem "@wheel" minimal.config.nix.settings.allowed-users;
+          assert minimal.config.boot.zfs.forceImportRoot == false;
+          assert minimal.config.console.useXkbConfig;
+          assert minimal.config.services.xserver.xkb.options == "caps:escape";
+          # Opt-in features stay off when only the default bundle is imported.
+          assert !minimal.config.services.kanata.enable;
+          assert !minimal.config.services.tlp.enable && !minimal.config.services.thermald.enable;
+          assert !minimal.config.hardware.bluetooth.enable && !minimal.config.services.blueman.enable;
+          assert !minimal.config.programs.hyprland.enable && !minimal.config.services.greetd.enable;
+          assert !minimal.config.services.pipewire.enable;
+          assert !minimal.config.services.openssh.enable;
+          # Guarded defaults engage with native options.
+          assert withSsh.config.services.openssh.settings.PermitRootLogin == "no";
+          assert withSsh.config.services.openssh.settings.PasswordAuthentication;
+          assert withSsh.config.boot.initrd.network.ssh.enable;
+          assert withDesktop.config.programs.hyprland.withUWSM;
+          assert withDesktop.config.programs.hyprlock.enable;
+          assert withDesktop.config.services.hypridle.enable;
+          assert withDesktop.config.security.polkit.enable;
+          assert withDesktop.config.xdg.portal.enable && withDesktop.config.programs.uwsm.enable;
+          assert !withDesktop.config.services.xserver.enable;
+          # The named vm-base bundle is a standalone opt-in.
+          assert !withVm.config.networking.networkmanager.enable;
+          assert withVm.config.networking.useDHCP && withVm.config.networking.firewall.enable;
+          assert withVm.config.services.openssh.enable;
+          assert !withVm.config.services.openssh.settings.PasswordAuthentication;
+          assert withVm.config.services.cloud-init.enable && withVm.config.services.qemuGuest.enable;
+          assert !withVm.config.documentation.enable;
+          minimal.config.system.build.toplevel;
+
         example-home =
           let
             home = self.homeConfigurations.testuser;

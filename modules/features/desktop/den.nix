@@ -18,7 +18,7 @@
 
   # Preserve the native-option guards even on hosts that don't select desktop.
   den.default.nixos.imports = [
-    ./nixos-defaults.nix
-    ./nixos-fonts.nix
+    ../../nixos/gui/defaults.nix
+    ../../nixos/gui/fonts.nix
   ];
 }
