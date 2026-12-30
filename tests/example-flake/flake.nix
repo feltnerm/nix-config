@@ -22,6 +22,19 @@
         nixvim
         stylix
         ;
+      mkTestHome =
+        feltnermTheme:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          extraSpecialArgs = { inherit feltnermTheme; };
+          modules = [
+            homeModule
+            {
+              home.username = "testuser";
+              home.homeDirectory = "/home/testuser";
+            }
+          ];
+        };
       homeModule = {
         imports = [
           feltnerm-config.homeModules.default
@@ -43,17 +56,7 @@
         ];
       };
 
-      homeConfigurations.testuser = home-manager.lib.homeManagerConfiguration {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        extraSpecialArgs.feltnermTheme = null;
-        modules = [
-          homeModule
-          {
-            home.username = "testuser";
-            home.homeDirectory = "/home/testuser";
-          }
-        ];
-      };
+      homeConfigurations.testuser = mkTestHome null;
 
       darwinConfigurations.test-mac = darwin.lib.darwinSystem {
         modules = [
@@ -159,6 +162,7 @@
         example-home =
           let
             home = self.homeConfigurations.testuser;
+            withTheme = mkTestHome "catppuccin-latte";
             withDesktop = home.extendModules {
               modules = [ { feltnerm.home.gui.enable = true; } ];
             };
@@ -206,6 +210,7 @@
           assert withDesktop.config.stylix.targets.firefox.profileNames == [ "mark" ];
           assert home.config.programs.bash.enable;
           assert home.config.feltnerm.theme == "gruvbox-dark-hard";
+          assert withTheme.config.feltnerm.theme == "catppuccin-latte";
           assert withDeveloper.config.programs.git.settings.user.name == "fixture";
           assert !(home.config.home.sessionVariables ? CODE_HOME);
           assert !home.config.services.yubikey-agent.enable;
