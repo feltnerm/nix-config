@@ -18,6 +18,8 @@ let
   virtmark = nixosConfigurations.virtmark.config;
   linuxHome = homeConfigurations."mark@x86_64-linux";
 
+  hasPackage = name: c: builtins.any (p: (p.pname or p.name or "") == name) c.home.packages;
+
   kanataMatches =
     name: keyboard:
     let
@@ -271,6 +273,8 @@ let
   developerHome = synthetic.homeConfigurations.developer-only.config;
   profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
+  aiOnly = synthetic.homeConfigurations.ai-only;
+  gpgOnly = synthetic.homeConfigurations.gpg-only;
   hostWithTypo =
     (fixture.extendModules {
       modules = [ { den.hosts.x86_64-linux.typo.loadConfg = false; } ];
@@ -392,6 +396,31 @@ in
             assert
               !(fidoHome.pkgs ? libsk-libfido2)
               || builtins.elem fidoHome.pkgs.libsk-libfido2 fidoHome.config.home.packages;
+            # `feltnerm.yubikey.enable` is the Den source of truth; the aspect
+            # sets it as an overridable default.
+            assert markbook.home-manager.users.mark.feltnerm.yubikey.enable;
+            # home-ai is selectable on its own: the AI plugins and keybindings
+            # follow the effective plugin flags without home-developer.
+            assert !aiOnly.config.feltnerm.developer.enable;
+            assert aiOnly.config.programs.nixvim.enable;
+            assert aiOnly.config.programs.nixvim.plugins.codecompanion.enable;
+            assert aiOnly.config.programs.nixvim.plugins.opencode.enable;
+            assert builtins.any (k: k.key == "<leader>at") aiOnly.config.programs.nixvim.keymaps;
+            assert builtins.any (k: k.key == "<leader>oa") aiOnly.config.programs.nixvim.keymaps;
+            assert !(aiOnly.config.home.sessionVariables ? CODE_HOME);
+            # Plain GPG keeps the agent and its login hooks.
+            assert gpgOnly.config.services.gpg-agent.enable;
+            assert lib.hasInfix "gpgconf --launch gpg-agent" gpgOnly.config.programs.zsh.loginExtra;
+            assert lib.hasInfix "gpgconf --launch gpg-agent" gpgOnly.config.programs.bash.profileExtra;
+            # PIV mode disables gpg-agent and omits its login hooks.
+            assert !markbook.home-manager.users.mark.services.gpg-agent.enable;
+            assert
+              !(lib.hasInfix "gpgconf --launch gpg-agent" markbook.home-manager.users.mark.programs.zsh.loginExtra);
+            assert
+              !(lib.hasInfix "gpgconf --launch gpg-agent" markbook.home-manager.users.mark.programs.bash.profileExtra);
+            # tmux helpers follow the tmux enable flag.
+            assert hasPackage "tmuxn" shellHome;
+            assert !(hasPackage "tmuxn" inlineHome);
             assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
             assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
             assert testHost.environment.variables.DEN_HOST == "host-fallback";

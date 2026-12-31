@@ -167,6 +167,9 @@
                 }
               ];
             };
+            yubikeyWithoutProfile = home.extendModules {
+              modules = [ { feltnerm.yubikey.enable = true; } ];
+            };
           in
           assert !home.config.programs.zsh.enable && !home.config.programs.tmux.enable;
           assert withShell.config.programs.zsh.enable && withShell.config.programs.zsh.history.save == 42;
@@ -190,6 +193,9 @@
           assert !home.config.services.yubikey-agent.enable;
           assert
             withYubikey.config.services.yubikey-agent.enable && !withYubikey.config.services.gpg-agent.enable;
+          # Legacy public boundary: `feltnerm.yubikey.enable` alone is not
+          # enough; the profile toggle still has to be on.
+          assert !yubikeyWithoutProfile.config.services.yubikey-agent.enable;
           home.activationPackage;
       };
 

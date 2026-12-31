@@ -61,6 +61,22 @@ in
         }
       ];
     };
+    ai-only = {
+      userName = "testuser";
+      includes = [
+        den.aspects.home-ai
+        den.aspects.home-editor
+        { homeManager = minimalHome; }
+      ];
+    };
+    gpg-only = {
+      userName = "testuser";
+      includes = [
+        den.aspects.home-shell
+        den.aspects.home-gpg
+        { homeManager = minimalHome; }
+      ];
+    };
     "testuser@smoke".includes = [
       # A host-bound standalone home still layers the shared profile module.
       { homeManager.imports = [ ./configs/home/testuser/default.nix ]; }
