@@ -231,7 +231,6 @@ let
     && profile.home.username == "mark"
     && profile.home.homeDirectory == "/home/mark"
     && profile.home.stateVersion == "25.05"
-    && profile.feltnerm.theme == theme
     && profile.programs.firefox.profiles.mark.name == "Mark Feltner"
     && homeDesktopMatches "mark" profile
     && homeFeaturesMatch profile theme
@@ -242,7 +241,7 @@ let
     c.home.username == "mark"
     && c.home.homeDirectory == directory
     && c.home.stateVersion == "25.05"
-    && c.feltnerm.theme == "catppuccin-mocha"
+    && lib.hasSuffix "/catppuccin-mocha.yaml" (toString c.stylix.base16Scheme)
     && homeDesktopDisabled c
     && unfreeNarrow c;
 
@@ -250,7 +249,7 @@ let
   fixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
     imports = [
       ../../flake/den
-      ../../flake/den/inventory.nix
+      (import ../../flake/den/inventory.nix { configsPath = ./configs; })
       inputs.home-manager.flakeModules.default
     ];
   };
@@ -287,10 +286,9 @@ let
   invalidFixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
     imports = [
       ../../flake/den
-      ../../flake/den/inventory.nix
+      (import ../../flake/den/inventory.nix { configsPath = ./configs-invalid; })
       inputs.home-manager.flakeModules.default
     ];
-    feltnerm.conventions.configsPath = ./configs-invalid;
   };
   invalid = builtins.tryEval (
     builtins.attrNames invalidFixture.config.flake.nixosConfigurations or { }
@@ -396,7 +394,6 @@ in
               !developerHome.programs.opencode.enable
               && !developerHome.programs.nixvim.plugins.codecompanion.enable;
             assert !developerHome.services.yubikey-agent.enable;
-            assert fidoHome.config.feltnerm.theme == "gruvbox-dark-hard";
             assert lib.hasSuffix "/gruvbox-dark-hard.yaml" (toString fidoHome.config.stylix.base16Scheme);
             assert !fidoHome.config.services.yubikey-agent.enable && fidoHome.config.services.gpg-agent.enable;
             assert builtins.elem fidoHome.pkgs.yubikey-manager fidoHome.config.home.packages;

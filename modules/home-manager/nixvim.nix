@@ -14,7 +14,6 @@
     vimdiffAlias = lib.mkDefault true;
     #colorschemes.base16 = {
     #  enable = lib.mkDefault true;
-    #  colorscheme = lib.mkDefault config.feltnerm.theme;
     #};
 
     globals = {

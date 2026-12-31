@@ -8,10 +8,9 @@ let
     home.stateVersion = "25.05";
     stylix.enable = false;
   };
+  gruvbox = "${inputs.nixpkgs.legacyPackages.x86_64-linux.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
 in
 {
-  feltnerm.conventions.configsPath = ./configs;
-
   # Standalone homes declared inline. The `testuser` shared profile lives under
   # configs/home/testuser and is reused by the smoke host's integrated home, but
   # publishes no standalone output.
@@ -55,7 +54,7 @@ in
         {
           homeManager = minimalHome // {
             feltnerm.yubikey.enablePiv = false;
-            feltnerm.theme = "gruvbox-dark-hard";
+            stylix.base16Scheme = gruvbox;
             services.gpg-agent.enable = true;
           };
         }

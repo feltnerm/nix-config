@@ -22,18 +22,20 @@
         nixvim
         stylix
         ;
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      inherit (nixpkgs) lib;
       mkTestHome =
-        feltnermTheme:
+        extraModules:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-          extraSpecialArgs = { inherit feltnermTheme; };
+          inherit pkgs;
           modules = [
             homeModule
             {
               home.username = "testuser";
               home.homeDirectory = "/home/testuser";
             }
-          ];
+          ]
+          ++ extraModules;
         };
       homeModule = {
         imports = [
@@ -57,7 +59,7 @@
         ];
       };
 
-      homeConfigurations.testuser = mkTestHome null;
+      homeConfigurations.testuser = mkTestHome [ ];
 
       darwinConfigurations.test-mac = darwin.lib.darwinSystem {
         modules = [
@@ -71,7 +73,6 @@
             system.primaryUser = "testuser";
             users.users.testuser.home = "/Users/testuser";
             home-manager = {
-              extraSpecialArgs.feltnermTheme = null;
               users.testuser = homeModule;
             };
           }
@@ -136,7 +137,9 @@
         example-home =
           let
             home = self.homeConfigurations.testuser;
-            withTheme = mkTestHome "catppuccin-latte";
+            withTheme = mkTestHome [
+              { stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-latte.yaml"; }
+            ];
             withDesktop = home.extendModules {
               modules = [ { feltnerm.home.gui.enable = true; } ];
             };
@@ -148,6 +151,7 @@
                     enable = true;
                     git.identity.username = "fixture";
                   };
+                  home.sessionVariables.CODE_HOME = "/tmp/fixture-code";
                 }
               ];
             };
@@ -183,14 +187,14 @@
           assert !home.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.programs.firefox.enable && withDesktop.config.programs.ghostty.enable;
-          assert withDesktop.config.feltnerm.home.gui.firefoxProfiles == [ "testuser" ];
           assert withDesktop.config.programs.firefox.profiles ? testuser;
           assert withDesktop.config.programs.firefox.profiles.testuser.name == "testuser";
           assert withDesktop.config.stylix.targets.firefox.profileNames == [ "testuser" ];
           assert home.config.programs.bash.enable;
-          assert home.config.feltnerm.theme == "gruvbox-dark-hard";
-          assert withTheme.config.feltnerm.theme == "catppuccin-latte";
+          assert lib.hasSuffix "/gruvbox-dark-hard.yaml" (toString home.config.stylix.base16Scheme);
+          assert lib.hasSuffix "/catppuccin-latte.yaml" (toString withTheme.config.stylix.base16Scheme);
           assert withDeveloper.config.programs.git.settings.user.name == "fixture";
+          assert withDeveloper.config.home.sessionVariables.CODE_HOME == "/tmp/fixture-code";
           assert !(home.config.home.sessionVariables ? CODE_HOME);
           assert !home.config.services.yubikey-agent.enable;
           assert

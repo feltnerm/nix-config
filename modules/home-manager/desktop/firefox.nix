@@ -5,7 +5,7 @@
   ...
 }:
 let
-  gui = config.feltnerm.home.gui;
+  firefoxProfiles = [ config.home.username ];
 
   commonSettings =
     let
@@ -111,16 +111,6 @@ let
   };
 in
 {
-  options.feltnerm.home.gui.firefoxProfiles = lib.mkOption {
-    description = "Firefox profile keys to create for this home and bind to Stylix.";
-    type = lib.types.listOf lib.types.str;
-    default = [ config.home.username ];
-    example = [
-      "mark"
-      "work"
-    ];
-  };
-
   # TODO the nix firefox package does not work on isDarwin
   # note: ~Library/Application Support/Firefox/profiles.ini
   config = lib.mkIf (config.programs.firefox.enable && !pkgs.stdenv.isDarwin) {
@@ -137,11 +127,11 @@ in
       #   };
       # };
       profiles = lib.listToAttrs (
-        lib.imap0 (index: key: lib.nameValuePair key (mkProfile index key)) gui.firefoxProfiles
+        lib.imap0 (index: key: lib.nameValuePair key (mkProfile index key)) firefoxProfiles
       );
     };
 
     # Stylix follows the same resolved profile keys.
-    stylix.targets.firefox.profileNames = gui.firefoxProfiles;
+    stylix.targets.firefox.profileNames = firefoxProfiles;
   };
 }

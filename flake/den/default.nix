@@ -4,7 +4,6 @@
 {
   imports = [
     inputs.den.flakeModule
-    ./options.nix
     ./identity.nix
     ./users.nix
     ../../modules/features

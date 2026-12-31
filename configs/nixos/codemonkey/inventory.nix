@@ -3,7 +3,6 @@
 {
   den,
   inputs,
-  lib,
   ...
 }:
 {
@@ -17,7 +16,6 @@
     home = { };
     includes = [
       den.aspects.desktop
-      { homeManager.feltnerm.theme = lib.mkForce "catppuccin-mocha"; }
     ];
   };
 }

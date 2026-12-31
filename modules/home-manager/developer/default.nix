@@ -119,12 +119,6 @@ in
 
   options.feltnerm.developer = {
     enable = lib.mkEnableOption "developer";
-    codeHome = lib.mkOption {
-      description = "code directory";
-      type = lib.types.str;
-      default = "${config.home.homeDirectory}/code";
-      example = "${config.home.homeDirectory}/Projects";
-    };
     git = {
       identity = lib.mkOption {
         description = "Git identity settings.";
@@ -281,42 +275,40 @@ in
         };
 
         nixvim = {
-          keymaps = (
-            lib.optionals config.programs.nixvim.plugins.lsp.enable [
-              {
-                key = "<leader>ca";
-                action = "<cmd>lua vim.lsp.buf.code_action()<cr>";
-                options = {
-                  desc = "code action";
-                };
-              }
-              {
-                key = "<leader>cr";
-                action = "<cmd>lua vim.lsp.buf.rename()<cr>";
-                options = {
-                  desc = "rename symbol";
-                };
-              }
-              {
-                key = "<leader>cf";
-                mode = [
-                  "n"
-                  "v"
-                ];
-                action = "<cmd>lua vim.lsp.buf.format()<cr>";
-                options = {
-                  desc = "format buffer/selection";
-                };
-              }
-              {
-                key = "<leader>cd";
-                action = "<cmd>lua vim.diagnostic.open_float()<cr>";
-                options = {
-                  desc = "line diagnostics";
-                };
-              }
-            ]
-          );
+          keymaps = lib.optionals config.programs.nixvim.plugins.lsp.enable [
+            {
+              key = "<leader>ca";
+              action = "<cmd>lua vim.lsp.buf.code_action()<cr>";
+              options = {
+                desc = "code action";
+              };
+            }
+            {
+              key = "<leader>cr";
+              action = "<cmd>lua vim.lsp.buf.rename()<cr>";
+              options = {
+                desc = "rename symbol";
+              };
+            }
+            {
+              key = "<leader>cf";
+              mode = [
+                "n"
+                "v"
+              ];
+              action = "<cmd>lua vim.lsp.buf.format()<cr>";
+              options = {
+                desc = "format buffer/selection";
+              };
+            }
+            {
+              key = "<leader>cd";
+              action = "<cmd>lua vim.diagnostic.open_float()<cr>";
+              options = {
+                desc = "line diagnostics";
+              };
+            }
+          ];
           extraPlugins = [ ];
           plugins = {
             snacks = {
@@ -584,7 +576,7 @@ in
       # home-manager configuration
       home = {
         sessionVariables = {
-          CODE_HOME = "${cfg.codeHome}";
+          CODE_HOME = lib.mkDefault "${config.home.homeDirectory}/code";
         };
 
         # developer-ey packages
