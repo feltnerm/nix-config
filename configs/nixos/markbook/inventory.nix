@@ -20,7 +20,6 @@
   users.mark = {
     home = { };
     includes = [
-      den.aspects.zsh-account
       den.aspects.desktop
       { homeManager.feltnerm.theme = lib.mkForce "catppuccin-latte"; }
     ];
