@@ -208,7 +208,13 @@ let
       entry = checkKeys "host ${class}/${id}" hostFields (loadInventory inventoryPath);
       system = entry.system or (throw "feltnerm: host ${class}/${id}: 'system' is required");
       users = entry.users or { };
-      accepted = builtins.filter (uid: users.${uid}.acceptHostContent or true) (builtins.attrNames users);
+      # Opt-in: only accounts that set `acceptHostContent = true` forward their
+      # user-scoped OS content to the host (via Den's `user-aspects` battery).
+      # The built-in `user`/`homeManager` routes and native `user/<id>.nix`
+      # imports are unaffected.
+      accepted = builtins.filter (uid: users.${uid}.acceptHostContent or false) (
+        builtins.attrNames users
+      );
       userEntries = lib.mapAttrs (mkUser class id) users;
       userModuleOf =
         uid: raw:

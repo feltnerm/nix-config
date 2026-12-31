@@ -439,6 +439,10 @@ in
             assert testHost.users.users.renamed-login.description == "renamed-account";
             assert !(testHost.users.users ? renamed);
             assert !(testHost.environment.variables ? DEN_UNACCEPTED_USER);
+            # Acceptance boundary: `true` forwards the account's user-scoped OS
+            # content to the host; an omitted field does not.
+            assert testHost.environment.variables.DEN_ACCEPTED_USER == "accepted";
+            assert !(testHost.environment.variables ? DEN_UNACCEPTED_BY_DEFAULT);
             assert !testHost.users.users.testuser.createHome;
             assert testHost.home-manager.users.testuser.home.homeDirectory == "/custom-home";
             assert
