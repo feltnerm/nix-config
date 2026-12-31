@@ -1,3 +1,5 @@
+# Hostname, account, and Home Manager identity wiring. Defaults stay at
+# `mkDefault` so host configs can override them.
 {
   inputs,
   lib,
@@ -7,7 +9,7 @@ let
   homeDirectory =
     system: username:
     if lib.hasSuffix "-darwin" system then "/Users/${username}" else "/home/${username}";
-  supported =
+  supportedHost =
     host:
     host != null
     && builtins.elem (host.class or null) [
@@ -16,25 +18,6 @@ let
     ];
 in
 {
-  den.default = {
-    nixos.imports = [
-      ./system.nix
-      ../../../modules/nixos/base.nix
-      inputs.stylix.nixosModules.stylix
-      inputs.agenix.nixosModules.default
-      inputs.nix-topology.nixosModules.default
-    ];
-    darwin.imports = [
-      ./system.nix
-      inputs.stylix.darwinModules.stylix
-      inputs.agenix.darwinModules.default
-    ];
-    homeManager = {
-      imports = [ ../../../modules/home-manager/base.nix ];
-      nixpkgs.config.allowUnfree = true;
-    };
-  };
-
   den.schema.host.includes = [
     (
       {
@@ -42,7 +25,7 @@ in
         user ? null,
         home ? null,
       }:
-      lib.optionalAttrs (user == null && home == null && supported host) {
+      lib.optionalAttrs (user == null && home == null && supportedHost host) {
         ${host.class} = { options, ... }: {
           config = lib.mkMerge [
             {
@@ -100,7 +83,7 @@ in
         user,
         home ? null,
       }:
-      lib.optionalAttrs (home == null && supported host) (
+      lib.optionalAttrs (home == null && supportedHost host) (
         let
           username = user.userName;
           directory = homeDirectory host.system username;

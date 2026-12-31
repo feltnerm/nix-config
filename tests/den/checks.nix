@@ -243,6 +243,7 @@ let
   fixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
     imports = [
       ../../flake/den
+      ../../flake/den/inventory.nix
       inputs.home-manager.flakeModules.default
     ];
   };
@@ -274,10 +275,17 @@ let
     (fixture.extendModules {
       modules = [ { den.hosts.x86_64-linux.typo.loadConfg = false; } ];
     }).config.den.hosts.x86_64-linux.typo;
-  missing =
-    (fixture.extendModules {
-      modules = [ { den.hosts.x86_64-linux.missing = { }; } ];
-    }).config.flake.nixosConfigurations.missing;
+  invalidFixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
+    imports = [
+      ../../flake/den
+      ../../flake/den/inventory.nix
+      inputs.home-manager.flakeModules.default
+    ];
+    feltnerm.conventions.configsPath = ./configs-invalid;
+  };
+  invalid = builtins.tryEval (
+    builtins.attrNames invalidFixture.config.flake.nixosConfigurations or { }
+  );
 in
 {
   perSystem =
@@ -396,6 +404,8 @@ in
             assert toString testHost.users.users.account.shell == toString smokeHost.pkgs.zsh;
             assert testHost.users.users.account-with-shell-override.shell == "/bin/sh";
             assert !(testHost.home-manager.users ? account-with-shell-override);
+            assert testHost.users.users.renamed-login.description == "renamed-account";
+            assert !(testHost.users.users ? renamed);
             assert !(testHost.environment.variables ? DEN_UNACCEPTED_USER);
             assert !testHost.users.users.testuser.createHome;
             assert testHost.home-manager.users.testuser.home.homeDirectory == "/custom-home";
@@ -412,7 +422,8 @@ in
             assert testHome.options ? age;
             # Force the entity schema, not the later convention-file lookup.
             assert !(builtins.tryEval (builtins.attrNames hostWithTypo)).success;
-            assert !(builtins.tryEval missing.config.networking.hostName).success;
+            # A discovered host with no module and no `module = null` is rejected.
+            assert !invalid.success;
             pkgs.runCommand "den-conventions" { } "touch $out";
         }
         // {

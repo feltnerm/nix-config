@@ -1,7 +1,6 @@
 {
   den,
   inputs,
-  lib,
   ...
 }:
 let
@@ -9,75 +8,20 @@ let
     home.stateVersion = "25.05";
     stylix.enable = false;
   };
-  desktopUser = {
-    loadConfig = false;
-    loadHomeConfig = false;
-    loadSharedHomeConfig = false;
-    classes = [ "homeManager" ];
-    includes = [ { homeManager = minimalHome; } ];
-  };
 in
 {
-  feltnerm.conventions = {
-    configsPath = ./configs;
-    userConfigsDirName = "accounts";
-    userHomeConfigsDirName = "profiles";
-    homeConfigsDirName = "shared";
-  };
+  feltnerm.conventions.configsPath = ./configs;
 
-  den.hosts.x86_64-linux.smoke = {
-    includes = [
-      {
-        nixos = {
-          imports = [ inputs.disko.nixosModules.disko ];
-          options.denSmoke = lib.mkOption { type = lib.types.str; };
-          config.denSmoke = "inline-host";
-        };
-      }
-    ];
-    users.testuser = {
-      classes = [ "homeManager" ];
-      includes = [ { user.description = "inline-user"; } ];
-    };
-    users.desktopuser = desktopUser // {
-      includes = desktopUser.includes ++ [ den.aspects.desktop ];
-    };
-    users.account = {
-      classes = [ "user" ];
-      loadConfig = false;
-      includes = [
-        den.aspects.zsh-account
-        { nixos.environment.variables.DEN_UNACCEPTED_USER = "not forwarded"; }
-      ];
-    };
-    users.account-with-shell-override = {
-      classes = [ "user" ];
-      loadConfig = false;
-      includes = [
-        den.aspects.zsh-account
-        { user.shell = "/bin/sh"; }
-      ];
-    };
-  };
-
-  den.hosts.x86_64-linux.desktop-host-only = {
-    loadConfig = false;
-    includes = [
-      den.aspects.desktop
-      { nixos.system.stateVersion = "25.11"; }
-    ];
-    users.desktopuser = desktopUser;
-  };
-
+  # Standalone homes declared inline. The `testuser` shared profile lives under
+  # configs/home/testuser and is reused by the smoke host's integrated home, but
+  # publishes no standalone output.
   den.homes.x86_64-linux = {
     inline = {
       userName = "testuser";
-      loadConfig = false;
       includes = [ { homeManager = minimalHome; } ];
     };
     shell-only = {
       userName = "testuser";
-      loadConfig = false;
       includes = [
         den.aspects.home-shell
         { homeManager = minimalHome; }
@@ -85,7 +29,6 @@ in
     };
     developer-only = {
       userName = "testuser";
-      loadConfig = false;
       includes = [
         den.aspects.home-developer
         { homeManager = minimalHome; }
@@ -93,7 +36,6 @@ in
     };
     profile-tools-only = {
       userName = "testuser";
-      loadConfig = false;
       includes = [
         den.aspects.home-git-tools
         den.aspects.home-gpg
@@ -108,7 +50,6 @@ in
     };
     yubikey-fido-only = {
       userName = "testuser";
-      loadConfig = false;
       includes = [
         den.aspects.home-yubikey
         {
@@ -121,24 +62,25 @@ in
       ];
     };
     "testuser@smoke".includes = [
+      # A host-bound standalone home still layers the shared profile module.
+      { homeManager.imports = [ ./configs/home/testuser/default.nix ]; }
       {
-        homeManager = { osConfig, ... }: {
-          home.sessionVariables = {
-            DEN_OS = osConfig.networking.hostName;
-            DEN_HOME = "inline-home";
+        homeManager =
+          { osConfig, ... }:
+          {
+            home.sessionVariables = {
+              DEN_OS = osConfig.networking.hostName;
+              DEN_HOME = "inline-home";
+            };
           };
-        };
       }
     ];
   };
 
   den.hosts.aarch64-darwin.smoke-mac = {
-    loadConfig = false;
     users.macuser = {
-      loadConfig = false;
-      loadHomeConfig = false;
-      loadSharedHomeConfig = false;
       classes = [ "homeManager" ];
+      acceptHostContent = false;
       includes = [ { homeManager = minimalHome; } ];
     };
     includes = [

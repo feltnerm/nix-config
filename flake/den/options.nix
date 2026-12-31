@@ -1,3 +1,4 @@
+# Flake-parts options for the fleet theme and the `configs/` layout.
 { lib, ... }:
 {
   options.feltnerm = {
@@ -12,26 +13,12 @@
       configsPath = lib.mkOption {
         description = "Base path to the configurations directory.";
         type = lib.types.path;
-        default = ../../../configs;
+        default = ../../configs;
         example = lib.literalExpression "./my-configs";
       };
 
       homeConfigsDirName = lib.mkOption {
-        description = "Directory for shared home configurations under configsPath.";
-        type = lib.types.str;
-        default = "home";
-        example = "home-manager";
-      };
-
-      userConfigsDirName = lib.mkOption {
-        description = "Directory for OS user modules under configsPath/<class>/<host>.";
-        type = lib.types.str;
-        default = "user";
-        example = "users";
-      };
-
-      userHomeConfigsDirName = lib.mkOption {
-        description = "Directory for integrated Home Manager modules under configsPath/<class>/<host>.";
+        description = "Directory for shared Home Manager profiles under configsPath.";
         type = lib.types.str;
         default = "home";
         example = "profiles";
