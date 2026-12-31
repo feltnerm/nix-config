@@ -12,14 +12,12 @@
 
   services.thermald.enable = true;
 
-  # Keep this fallback at its original priority; it does not add packages when
-  # the host already defines environment.systemPackages.
-  environment.systemPackages = lib.mkDefault (
-    with pkgs;
-    [
-      blueman
-      brightnessctl
-      powertop
-    ]
-  );
+  # Power tools used by the laptop power stack. Plain list so these merge with
+  # the shared and host package lists; a whole-list `mkDefault` would let a
+  # higher-priority definition discard them. `blueman` is provided by
+  # `services.blueman.enable` and is not repeated here.
+  environment.systemPackages = with pkgs; [
+    brightnessctl
+    powertop
+  ];
 }

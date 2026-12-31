@@ -33,17 +33,15 @@
       optimise.automatic = lib.mkForce false;
     };
 
-    # Useful base packages; very minimal
-    environment.systemPackages = lib.mkDefault (
-      with pkgs;
-      [
-        vim
-        git
-        tmux
-        htop
-        curl
-        wget
-      ]
-    );
+    # Useful base packages; very minimal. Plain list so they merge with other
+    # modules instead of being discarded by a higher-priority definition.
+    environment.systemPackages = with pkgs; [
+      vim
+      git
+      tmux
+      htop
+      curl
+      wget
+    ];
   };
 }
