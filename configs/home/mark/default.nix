@@ -1,4 +1,9 @@
 {
+  config,
+  lib,
+  ...
+}:
+{
   config = {
     feltnerm = {
       developer = {
@@ -23,6 +28,10 @@
     home = {
       stateVersion = "25.05";
     };
+
+    # Mark's Firefox identity. The profile key and id come from the desktop
+    # module; only the display name is personal.
+    programs.firefox.profiles.mark.name = lib.mkIf config.programs.firefox.enable "Mark Feltner";
 
   };
 }

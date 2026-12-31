@@ -136,7 +136,7 @@ let
     && builtins.elem pkgs.xdg-utils c.environment.systemPackages;
 
   homeDesktopMatches =
-    c:
+    username: c:
     c.wayland.windowManager.hyprland.enable
     && !c.wayland.windowManager.hyprland.systemd.enable
     && c.programs.firefox.enable
@@ -146,8 +146,8 @@ let
     && c.services.hypridle.enable
     && c.services.cliphist.enable
     && c.services.mako.enable
-    && c.programs.firefox.profiles ? mark
-    && c.stylix.targets.firefox.profileNames == [ "mark" ];
+    && builtins.hasAttr username c.programs.firefox.profiles
+    && c.stylix.targets.firefox.profileNames == [ username ];
 
   homeDesktopDisabled =
     c:
@@ -228,7 +228,8 @@ let
     && profile.home.homeDirectory == "/home/mark"
     && profile.home.stateVersion == "25.05"
     && profile.feltnerm.theme == theme
-    && homeDesktopMatches profile
+    && profile.programs.firefox.profiles.mark.name == "Mark Feltner"
+    && homeDesktopMatches "mark" profile
     && homeFeaturesMatch profile theme
     && profile.nixpkgs.config.allowUnfree;
 
@@ -361,7 +362,9 @@ in
           den-conventions =
             assert testHost.networking.hostName == "override-hostname";
             assert desktopDisabled testHost;
-            assert homeDesktopMatches testHost.home-manager.users.desktopuser;
+            assert homeDesktopMatches "desktopuser" testHost.home-manager.users.desktopuser;
+            assert
+              testHost.home-manager.users.desktopuser.programs.firefox.profiles.desktopuser.name == "desktopuser";
             assert homeDesktopDisabled testHost.home-manager.users.testuser;
             assert desktopMatches hostOnly;
             assert homeDesktopDisabled hostOnly.home-manager.users.desktopuser;
