@@ -20,6 +20,10 @@ let
 
   hasPackage = name: c: builtins.any (p: (p.pname or p.name or "") == name) c.home.packages;
 
+  # `unrar` (installed by home-shell) is the only unfree package; the unfree
+  # battery allows it by name while the blanket `allowUnfree` stays off.
+  unfreeNarrow = c: c.unfree.packages == [ "unrar" ] && !(c.nixpkgs.config.allowUnfree or false);
+
   kanataMatches =
     name: keyboard:
     let
@@ -231,7 +235,7 @@ let
     && profile.programs.firefox.profiles.mark.name == "Mark Feltner"
     && homeDesktopMatches "mark" profile
     && homeFeaturesMatch profile theme
-    && profile.nixpkgs.config.allowUnfree;
+    && unfreeNarrow profile;
 
   standaloneMatches =
     c: directory:
@@ -240,7 +244,7 @@ let
     && c.home.stateVersion == "25.05"
     && c.feltnerm.theme == "catppuccin-mocha"
     && homeDesktopDisabled c
-    && c.nixpkgs.config.allowUnfree;
+    && unfreeNarrow c;
 
   # Keep the edge cases isolated from the production inventory.
   fixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {

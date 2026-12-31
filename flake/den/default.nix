@@ -41,7 +41,6 @@
     ];
     homeManager = {
       imports = [ ../../modules/home-manager/base.nix ];
-      nixpkgs.config.allowUnfree = true;
     };
   };
 }

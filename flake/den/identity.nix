@@ -31,7 +31,6 @@ in
           config = lib.mkMerge [
             {
               networking.hostName = lib.mkDefault host.hostName;
-              nixpkgs.config.allowUnfree = true;
               # Account defaults are native OS definitions: routing the defaults
               # through Den's user class would collapse their override priority.
               users.users = lib.listToAttrs (

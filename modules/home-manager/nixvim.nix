@@ -5,6 +5,9 @@
 }:
 {
   programs.nixvim = {
+    # nixvim resolves its own package set, and the enabled plugins pull unfree
+    # treesitter grammars (e.g. `tree-sitter-http`). This is scoped to nixvim's
+    # pkgs; it does not allow unfree packages in the fleet's system/home pkgs.
     nixpkgs.config.allowUnfree = true;
 
     defaultEditor = lib.mkDefault true;
