@@ -100,10 +100,6 @@ in
       includes = [ { homeManager = minimalHome; } ];
     };
     includes = [
-      # A real darwin host imports the public darwin module; there is no
-      # darwin aspect in the production flake, so the fixture does the same.
-      { darwin.imports = [ ../../modules/darwin/default.nix ]; }
-      { darwin.imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ]; }
       {
         darwin.system = {
           stateVersion = 6;

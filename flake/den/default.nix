@@ -27,13 +27,15 @@
   den.default = {
     nixos.imports = [
       ../../modules/shared
-      ../../modules/nixos/base.nix
+      ../../modules/nixos
       inputs.stylix.nixosModules.stylix
       inputs.agenix.nixosModules.default
       inputs.nix-topology.nixosModules.default
     ];
     darwin.imports = [
       ../../modules/shared
+      ../../modules/darwin
+      inputs.nix-homebrew.darwinModules.nix-homebrew
       inputs.stylix.darwinModules.stylix
       inputs.agenix.darwinModules.default
     ];
