@@ -1,5 +1,4 @@
 {
-  den,
   ...
 }:
 {
@@ -14,6 +13,7 @@
   # aspect. Order matches the historical flat registration in
   # flake/den/default.nix so package-list merge order is preserved.
   imports = [
+    ./feltnerm
     ./desktop
     ./shell
     ./git-tools

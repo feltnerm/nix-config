@@ -1,7 +1,7 @@
 {
   imports = [
     ./den
-    ./den/inventory.nix
+    (import ./den/inventory.nix { configsPath = ../configs; })
 
     ./exports
     ./devshells.nix

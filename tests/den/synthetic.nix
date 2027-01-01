@@ -1,5 +1,6 @@
 {
   den,
+  feltnerm,
   inputs,
   ...
 }:
@@ -8,10 +9,9 @@ let
     home.stateVersion = "25.05";
     stylix.enable = false;
   };
+  gruvbox = "${inputs.nixpkgs.legacyPackages.x86_64-linux.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
 in
 {
-  feltnerm.conventions.configsPath = ./configs;
-
   # Standalone homes declared inline. The `testuser` shared profile lives under
   # configs/home/testuser and is reused by the smoke host's integrated home, but
   # publishes no standalone output.
@@ -51,11 +51,22 @@ in
     yubikey-fido-only = {
       userName = "testuser";
       includes = [
+        den.aspects.home-yubikey-fido
+        {
+          homeManager = minimalHome // {
+            stylix.base16Scheme = gruvbox;
+            services.gpg-agent.enable = true;
+          };
+        }
+      ];
+    };
+    yubikey-piv-disabled = {
+      userName = "testuser";
+      includes = [
         den.aspects.home-yubikey
         {
           homeManager = minimalHome // {
-            feltnerm.yubikey.enablePiv = false;
-            feltnerm.theme = "gruvbox-dark-hard";
+            services.yubikey-agent.enable = false;
             services.gpg-agent.enable = true;
           };
         }
@@ -66,6 +77,13 @@ in
       includes = [
         den.aspects.home-ai
         den.aspects.home-editor
+        { homeManager = minimalHome; }
+      ];
+    };
+    local-ai = {
+      userName = "testuser";
+      includes = [
+        feltnerm.ai
         { homeManager = minimalHome; }
       ];
     };

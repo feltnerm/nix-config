@@ -185,8 +185,7 @@ let
 
   homeFeaturesMatch =
     c: theme:
-    !(c.feltnerm ? enable)
-    && c.editorconfig.enable
+    c.editorconfig.enable
     && c.programs.git.enable
     && c.programs.gh.enable
     && c.programs.jujutsu.enable
@@ -231,7 +230,6 @@ let
     && profile.home.username == "mark"
     && profile.home.homeDirectory == "/home/mark"
     && profile.home.stateVersion == "25.05"
-    && profile.feltnerm.theme == theme
     && profile.programs.firefox.profiles.mark.name == "Mark Feltner"
     && homeDesktopMatches "mark" profile
     && homeFeaturesMatch profile theme
@@ -242,7 +240,7 @@ let
     c.home.username == "mark"
     && c.home.homeDirectory == directory
     && c.home.stateVersion == "25.05"
-    && c.feltnerm.theme == "catppuccin-mocha"
+    && lib.hasSuffix "/catppuccin-mocha.yaml" (toString c.stylix.base16Scheme)
     && homeDesktopDisabled c
     && unfreeNarrow c;
 
@@ -250,7 +248,7 @@ let
   fixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
     imports = [
       ../../flake/den
-      ../../flake/den/inventory.nix
+      (import ../../flake/den/inventory.nix { configsPath = ./configs; })
       inputs.home-manager.flakeModules.default
     ];
   };
@@ -278,7 +276,9 @@ let
   developerHome = synthetic.homeConfigurations.developer-only.config;
   profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
+  pivDisabledHome = synthetic.homeConfigurations.yubikey-piv-disabled;
   aiOnly = synthetic.homeConfigurations.ai-only;
+  localAi = synthetic.homeConfigurations.local-ai;
   gpgOnly = synthetic.homeConfigurations.gpg-only;
   hostWithTypo =
     (fixture.extendModules {
@@ -287,10 +287,9 @@ let
   invalidFixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
     imports = [
       ../../flake/den
-      ../../flake/den/inventory.nix
+      (import ../../flake/den/inventory.nix { configsPath = ./configs-invalid; })
       inputs.home-manager.flakeModules.default
     ];
-    feltnerm.conventions.configsPath = ./configs-invalid;
   };
   invalid = builtins.tryEval (
     builtins.attrNames invalidFixture.config.flake.nixosConfigurations or { }
@@ -375,10 +374,9 @@ in
             assert homeDesktopDisabled inlineHome && homeDesktopDisabled testHome.config;
             assert homeShellDisabled inlineHome && homeShellDisabled testHost.home-manager.users.testuser;
             assert homeShellMatches shellHome;
-            assert !(shellHome.feltnerm ? enable) && !shellHome.programs.git.enable;
+            assert !shellHome.programs.git.enable;
             assert !shellHome.programs.gh.enable && !shellHome.programs.jujutsu.enable;
             assert !shellHome.programs.gpg.enable && !shellHome.editorconfig.enable;
-            assert !(profileToolsHome.feltnerm ? enable);
             assert
               profileToolsHome.editorconfig.enable
               && profileToolsHome.editorconfig.settings."*".end_of_line == "lf";
@@ -396,25 +394,26 @@ in
               !developerHome.programs.opencode.enable
               && !developerHome.programs.nixvim.plugins.codecompanion.enable;
             assert !developerHome.services.yubikey-agent.enable;
-            assert fidoHome.config.feltnerm.theme == "gruvbox-dark-hard";
             assert lib.hasSuffix "/gruvbox-dark-hard.yaml" (toString fidoHome.config.stylix.base16Scheme);
             assert !fidoHome.config.services.yubikey-agent.enable && fidoHome.config.services.gpg-agent.enable;
             assert builtins.elem fidoHome.pkgs.yubikey-manager fidoHome.config.home.packages;
             assert
               !(fidoHome.pkgs ? libsk-libfido2)
               || builtins.elem fidoHome.pkgs.libsk-libfido2 fidoHome.config.home.packages;
-            # `feltnerm.yubikey.enable` is the Den source of truth; the aspect
-            # sets it as an overridable default.
-            assert markbook.home-manager.users.mark.feltnerm.yubikey.enable;
+            # Explicitly disabling the agent restores gpg-agent.
+            assert !pivDisabledHome.config.services.yubikey-agent.enable;
+            assert pivDisabledHome.config.services.gpg-agent.enable;
             # home-ai is selectable on its own: the AI plugins and keybindings
             # follow the effective plugin flags without home-developer.
-            assert !aiOnly.config.feltnerm.developer.enable;
             assert aiOnly.config.programs.nixvim.enable;
             assert aiOnly.config.programs.nixvim.plugins.codecompanion.enable;
             assert aiOnly.config.programs.nixvim.plugins.opencode.enable;
             assert builtins.any (k: k.key == "<leader>at") aiOnly.config.programs.nixvim.keymaps;
             assert builtins.any (k: k.key == "<leader>oa") aiOnly.config.programs.nixvim.keymaps;
-            assert !(aiOnly.config.home.sessionVariables ? CODE_HOME);
+            # AI tooling is part of the developer setup.
+            assert aiOnly.config.home.sessionVariables.CODE_HOME == "/home/testuser/code";
+            assert !aiOnly.config.services.ollama.enable;
+            assert localAi.config.services.ollama.enable;
             # Plain GPG keeps the agent and its login hooks.
             assert gpgOnly.config.services.gpg-agent.enable;
             assert lib.hasInfix "gpgconf --launch gpg-agent" gpgOnly.config.programs.zsh.loginExtra;

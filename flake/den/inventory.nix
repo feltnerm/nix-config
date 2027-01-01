@@ -2,22 +2,24 @@
 #
 # A host is declared by `configs/<class>/<id>/inventory.nix`; the directory name
 # is the host id and the class. A shared home profile is declared by
-# `configs/<homeConfigsDirName>/<id>/inventory.nix` (or its `default.nix`). The
+# `configs/home/<id>/inventory.nix` (or its `default.nix`). The
 # adapter validates the declarations and emits the native `den.hosts` /
 # `den.homes` registries; `identity.nix` and the Den batteries do the rest. No
 # module is imported by convention here: every path the inventory wants to load
 # is resolved once, below, and attached to the entity's `includes`.
+#
+# `configsPath` is passed by the flake importing the adapter, so production and
+# test fixtures can use different inventory roots without a flake option.
+{ configsPath }:
 {
-  config,
   den,
   inputs,
   lib,
   ...
 }:
 let
-  conventions = config.feltnerm.conventions;
-  root = conventions.configsPath;
-  profilesDirName = conventions.homeConfigsDirName;
+  root = configsPath;
+  profilesDirName = "home";
 
   # Canonical leaf directories under a host.
   userModuleDirName = "user";

@@ -22,18 +22,20 @@
         nixvim
         stylix
         ;
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      inherit (nixpkgs) lib;
       mkTestHome =
-        feltnermTheme:
+        extraModules:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-          extraSpecialArgs = { inherit feltnermTheme; };
+          inherit pkgs;
           modules = [
             homeModule
             {
               home.username = "testuser";
               home.homeDirectory = "/home/testuser";
             }
-          ];
+          ]
+          ++ extraModules;
         };
       homeModule = {
         imports = [
@@ -57,7 +59,7 @@
         ];
       };
 
-      homeConfigurations.testuser = mkTestHome null;
+      homeConfigurations.testuser = mkTestHome [ ];
 
       darwinConfigurations.test-mac = darwin.lib.darwinSystem {
         modules = [
@@ -71,7 +73,6 @@
             system.primaryUser = "testuser";
             users.users.testuser.home = "/Users/testuser";
             home-manager = {
-              extraSpecialArgs.feltnermTheme = null;
               users.testuser = homeModule;
             };
           }
@@ -89,6 +90,16 @@
           assert wrapped._class == "homeManager";
           assert builtins.isPath bundle;
           assert (builtins.isFunction (import bundle) || builtins.isAttrs (import bundle));
+          assert builtins.all (name: feltnerm-config.homeModules.${name}._class == "homeManager") [
+            "profile"
+            "desktop"
+            "developer"
+            "developer-ai"
+            "ai"
+            "yubikey"
+            "yubikey-fido"
+            "yubikey-piv"
+          ];
           nixpkgs.legacyPackages.x86_64-linux.runCommand "export-home-modules" { } "touch $out";
 
         example-build =
@@ -136,39 +147,48 @@
         example-home =
           let
             home = self.homeConfigurations.testuser;
-            withTheme = mkTestHome "catppuccin-latte";
+            withTheme = mkTestHome [
+              { stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-latte.yaml"; }
+            ];
             withDesktop = home.extendModules {
-              modules = [ { feltnerm.home.gui.enable = true; } ];
+              modules = [ feltnerm-config.homeModules.desktop ];
             };
             withDeveloper = home.extendModules {
               modules = [
+                feltnerm-config.homeModules.developer
                 {
                   programs.git.enable = true;
-                  feltnerm.developer = {
-                    enable = true;
-                    git.identity.username = "fixture";
-                  };
+                  programs.git.settings.user.name = "fixture";
+                  home.sessionVariables.CODE_HOME = "/tmp/fixture-code";
                 }
               ];
             };
             withYubikey = home.extendModules {
               modules = [
-                {
-                  feltnerm.enable = true;
-                  feltnerm.yubikey.enable = true;
-                }
+                feltnerm-config.homeModules.profile
+                feltnerm-config.homeModules.yubikey
               ];
+            };
+            withFido = home.extendModules {
+              modules = [
+                feltnerm-config.homeModules.profile
+                feltnerm-config.homeModules.yubikey-fido
+              ];
+            };
+            withDeveloperAi = home.extendModules {
+              modules = [
+                feltnerm-config.homeModules.developer-ai
+                { programs.nixvim.plugins.blink-copilot.enable = true; }
+              ];
+            };
+            withLocalAi = home.extendModules {
+              modules = [ feltnerm-config.homeModules.ai ];
             };
             withShell = home.extendModules {
               modules = [
-                {
-                  feltnerm.enable = true;
-                  programs.zsh.history.save = 42;
-                }
+                feltnerm-config.homeModules.profile
+                { programs.zsh.history.save = 42; }
               ];
-            };
-            yubikeyWithoutProfile = home.extendModules {
-              modules = [ { feltnerm.yubikey.enable = true; } ];
             };
           in
           assert !home.config.programs.zsh.enable && !home.config.programs.tmux.enable;
@@ -183,21 +203,25 @@
           assert !home.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.programs.firefox.enable && withDesktop.config.programs.ghostty.enable;
-          assert withDesktop.config.feltnerm.home.gui.firefoxProfiles == [ "testuser" ];
           assert withDesktop.config.programs.firefox.profiles ? testuser;
           assert withDesktop.config.programs.firefox.profiles.testuser.name == "testuser";
           assert withDesktop.config.stylix.targets.firefox.profileNames == [ "testuser" ];
           assert home.config.programs.bash.enable;
-          assert home.config.feltnerm.theme == "gruvbox-dark-hard";
-          assert withTheme.config.feltnerm.theme == "catppuccin-latte";
+          assert lib.hasSuffix "/gruvbox-dark-hard.yaml" (toString home.config.stylix.base16Scheme);
+          assert lib.hasSuffix "/catppuccin-latte.yaml" (toString withTheme.config.stylix.base16Scheme);
           assert withDeveloper.config.programs.git.settings.user.name == "fixture";
+          assert withDeveloper.config.home.sessionVariables.CODE_HOME == "/tmp/fixture-code";
           assert !(home.config.home.sessionVariables ? CODE_HOME);
           assert !home.config.services.yubikey-agent.enable;
           assert
             withYubikey.config.services.yubikey-agent.enable && !withYubikey.config.services.gpg-agent.enable;
-          # Legacy public boundary: `feltnerm.yubikey.enable` alone is not
-          # enough; the profile toggle still has to be on.
-          assert !yubikeyWithoutProfile.config.services.yubikey-agent.enable;
+          assert !withFido.config.services.yubikey-agent.enable;
+          assert withFido.config.services.gpg-agent.enable && withFido.config.home.packages != [ ];
+          assert withDeveloperAi.config.programs.nixvim.plugins.copilot-lua.enable;
+          assert withDeveloperAi.config.programs.nixvim.plugins.blink-copilot.enable;
+          assert builtins.elem "copilot"
+            withDeveloperAi.config.programs.nixvim.plugins.blink-cmp.settings.sources.default;
+          assert withLocalAi.config.services.ollama.enable;
           home.activationPackage;
       };
 
