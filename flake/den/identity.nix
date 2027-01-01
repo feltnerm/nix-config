@@ -1,5 +1,6 @@
-# Hostname, account, and Home Manager identity wiring. Defaults stay at
-# `mkDefault` so host configs can override them.
+# Hostname and account defaults (native OS definitions, kept at `mkDefault` so
+# host configs can override them), plus Home Manager integration and standalone
+# home identity wiring.
 {
   inputs,
   lib,
@@ -26,11 +27,10 @@ in
         home ? null,
       }:
       lib.optionalAttrs (user == null && home == null && supportedHost host) {
-        ${host.class} = { options, ... }: {
+        ${host.class} = {
           config = lib.mkMerge [
             {
               networking.hostName = lib.mkDefault host.hostName;
-              nixpkgs.config.allowUnfree = true;
               # Account defaults are native OS definitions: routing the defaults
               # through Den's user class would collapse their override priority.
               users.users = lib.listToAttrs (
@@ -58,44 +58,31 @@ in
                 lib.mapAttrsToList (_: account: lib.nameValuePair account.userName { }) host.users
               );
             })
-            # Only set these options when Den has imported the HM integration.
-            (lib.optionalAttrs (options ? home-manager) {
-              home-manager = {
-                useGlobalPkgs = false;
-                useUserPackages = true;
-                backupFileExtension = "bak";
-                extraSpecialArgs = {
-                  inherit (host) system;
-                  hostname = host.name;
-                };
-              };
-            })
           ];
         };
       }
     )
   ];
 
-  den.schema.user.includes = [
-    (
-      {
-        host,
-        user,
-        home ? null,
-      }:
-      lib.optionalAttrs (home == null && supportedHost host) (
-        let
-          username = user.userName;
-          directory = homeDirectory host.system username;
-        in
-        lib.optionalAttrs (builtins.elem "homeManager" user.classes) {
-          homeManager.home = {
-            inherit username;
-            homeDirectory = lib.mkDefault directory;
+  # Home Manager integration settings belong on the host, so give them to every
+  # host that enables the homeManager class. The `os` class forwards them to the
+  # host's own NixOS/darwin configuration.
+  den.schema.hm-host.includes = [
+    {
+      os =
+        { host, ... }:
+        {
+          home-manager = {
+            useGlobalPkgs = false;
+            useUserPackages = true;
+            backupFileExtension = "bak";
+            extraSpecialArgs = {
+              inherit (host) system;
+              hostname = host.name;
+            };
           };
-        }
-      )
-    )
+        };
+    }
   ];
 
   den.schema.home.includes = [

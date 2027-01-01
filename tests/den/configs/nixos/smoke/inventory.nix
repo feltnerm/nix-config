@@ -22,6 +22,15 @@
     home = { };
     includes = [ { user.description = "inline-user"; } ];
   };
+  # Acceptance boundary: `true` forwards the account's user-scoped OS content
+  # to the host; an omitted field does not.
+  users.accepted = {
+    acceptHostContent = true;
+    includes = [ { nixos.environment.variables.DEN_ACCEPTED_USER = "accepted"; } ];
+  };
+  users.unaccepted = {
+    includes = [ { nixos.environment.variables.DEN_UNACCEPTED_BY_DEFAULT = "unaccepted"; } ];
+  };
   users.desktopuser = {
     classes = [ "homeManager" ];
     acceptHostContent = false;

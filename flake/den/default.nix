@@ -6,6 +6,7 @@
     inputs.den.flakeModule
     ./options.nix
     ./identity.nix
+    ./users.nix
     ../../modules/features
   ];
 
@@ -41,7 +42,6 @@
     ];
     homeManager = {
       imports = [ ../../modules/home-manager/base.nix ];
-      nixpkgs.config.allowUnfree = true;
     };
   };
 }
