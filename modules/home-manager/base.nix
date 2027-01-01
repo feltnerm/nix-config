@@ -12,8 +12,6 @@
     ./fzf
     ./tmux
 
-    ./alacritty.nix
-    ./atuin.nix
     ./desktop/firefox.nix
     ./desktop/hyprland.nix
     ./editorconfig.nix

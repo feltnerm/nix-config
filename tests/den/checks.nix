@@ -171,7 +171,6 @@ let
     && c.programs.fzf.enable
     && c.programs.fzf.historyWidget.command == ""
     && c.programs.mcfly.enable
-    && !c.programs.atuin.enable
     && c.home.shellAliases.cp == "cp -i"
     && c.home.sessionVariables.MCFLY_KEYBINDINGS_VI == "true";
 
