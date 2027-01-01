@@ -5,9 +5,7 @@
 {
   includes = [
     den.aspects.shell.full
-    den.aspects.git-tools
     den.aspects.gpg
-    den.aspects.editorconfig
     den.aspects.developer
     den.aspects.developer.ai
     den.aspects.yubikey

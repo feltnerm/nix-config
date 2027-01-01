@@ -16,9 +16,7 @@
     ./feltnerm
     ./desktop
     ./shell
-    ./git-tools
     ./gpg
-    ./editorconfig
     ./developer
     ./editor
     ./theme

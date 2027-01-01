@@ -41,12 +41,11 @@ in
         { homeManager = minimalHome; }
       ];
     };
-    profile-tools-only = {
+    developer-tools-only = {
       userName = "testuser";
       includes = [
-        den.aspects.git-tools
+        den.aspects.developer
         den.aspects.gpg
-        den.aspects.editorconfig
         {
           homeManager = minimalHome // {
             programs.gh.enable = false;

@@ -275,7 +275,7 @@ let
   shellHome = synthetic.homeConfigurations.shell-only.config;
   fullShellHome = synthetic.homeConfigurations.shell-full-only.config;
   developerHome = synthetic.homeConfigurations.developer-only.config;
-  profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
+  developerToolsHome = synthetic.homeConfigurations.developer-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
   pivDisabledHome = synthetic.homeConfigurations.yubikey-piv-disabled;
   editorOnly = synthetic.homeConfigurations.editor-only.config;
@@ -382,15 +382,16 @@ in
             assert !shellHome.programs.gh.enable && !shellHome.programs.jujutsu.enable;
             assert !shellHome.programs.gpg.enable && !shellHome.editorconfig.enable;
             assert
-              profileToolsHome.editorconfig.enable
-              && profileToolsHome.editorconfig.settings."*".end_of_line == "lf";
-            assert profileToolsHome.programs.git.enable && profileToolsHome.programs.jujutsu.enable;
-            assert !profileToolsHome.programs.gh.enable && !profileToolsHome.programs.ssh.enable;
-            assert profileToolsHome.programs.git.signing.format == "ssh";
-            assert profileToolsHome.programs.gpg.enable && profileToolsHome.services.gpg-agent.enable;
-            assert !profileToolsHome.services.yubikey-agent.enable;
-            assert !(profileToolsHome.home.sessionVariables ? CODE_HOME);
-            assert homeShellDisabled profileToolsHome;
+              developerToolsHome.editorconfig.enable
+              && developerToolsHome.editorconfig.settings."*".end_of_line == "lf";
+            assert developerToolsHome.programs.git.enable && developerToolsHome.programs.jujutsu.enable;
+            assert !developerToolsHome.programs.gh.enable && !developerToolsHome.programs.ssh.enable;
+            assert developerToolsHome.programs.git.signing.format == "ssh";
+            assert developerToolsHome.programs.gpg.enable && developerToolsHome.services.gpg-agent.enable;
+            assert !developerToolsHome.services.yubikey-agent.enable;
+            assert developerToolsHome.home.sessionVariables.CODE_HOME == "/home/testuser/code";
+            assert developerToolsHome.programs.nixvim.enable;
+            assert homeShellDisabled developerToolsHome;
             assert !shellHome.programs.nixvim.enable && !shellHome.programs.opencode.enable;
             assert !(shellHome.home.sessionVariables ? CODE_HOME) && !shellHome.services.yubikey-agent.enable;
             # `shell.default` keeps the interactive setup without the full toolkit.

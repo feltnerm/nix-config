@@ -36,8 +36,9 @@ distinguishes a smaller choice from a larger one or a variant:
 toolkit. `shell.account` sets the OS login shell and is not needed for either.
 - `desktop.system` enables the host desktop services; `desktop.profile` configures
 the user's desktop. `laptop.power` is separate from `bluetooth`.
-- `developer` includes `editor`; add `developer.ai` for AI tooling. The local
-inference runtime is `feltnerm.local-ai` (with `feltnerm.ai` kept as an alias).
+- `developer` bundles the editor, configured Git/GitHub CLI/Jujutsu, and
+EditorConfig defaults; add `developer.ai` for AI tooling. The local inference
+runtime is `feltnerm.local-ai` (with `feltnerm.ai` kept as an alias).
 
 Selecting a parent does not select its children. Put system aspects in the
 host's `includes`, account aspects in `users.<id>.includes`, and per-host Home
