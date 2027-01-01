@@ -20,7 +20,7 @@ let
 
   hasPackage = name: c: builtins.any (p: (p.pname or p.name or "") == name) c.home.packages;
 
-  # `unrar` (installed by home-shell) is the only unfree package; the unfree
+  # `unrar` (installed by shell.full) is the only unfree package; the unfree
   # battery allows it by name while the blanket `allowUnfree` stays off.
   unfreeNarrow = c: c.unfree.packages == [ "unrar" ] && !(c.nixpkgs.config.allowUnfree or false);
 
@@ -273,12 +273,16 @@ let
   testHome = synthetic.homeConfigurations."testuser@smoke";
   inlineHome = synthetic.homeConfigurations.inline.config;
   shellHome = synthetic.homeConfigurations.shell-only.config;
+  fullShellHome = synthetic.homeConfigurations.shell-full-only.config;
   developerHome = synthetic.homeConfigurations.developer-only.config;
-  profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
+  developerToolsHome = synthetic.homeConfigurations.developer-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
   pivDisabledHome = synthetic.homeConfigurations.yubikey-piv-disabled;
-  aiOnly = synthetic.homeConfigurations.ai-only;
-  localAi = synthetic.homeConfigurations.local-ai;
+  editorOnly = synthetic.homeConfigurations.editor-only.config;
+  aiAddonOnly = synthetic.homeConfigurations.ai-addon-only.config;
+  developerWithAi = synthetic.homeConfigurations.developer-with-ai.config;
+  localAi = synthetic.homeConfigurations.local-ai.config;
+  localAiLegacy = synthetic.homeConfigurations.local-ai-legacy.config;
   gpgOnly = synthetic.homeConfigurations.gpg-only;
   hostWithTypo =
     (fixture.extendModules {
@@ -378,22 +382,36 @@ in
             assert !shellHome.programs.gh.enable && !shellHome.programs.jujutsu.enable;
             assert !shellHome.programs.gpg.enable && !shellHome.editorconfig.enable;
             assert
-              profileToolsHome.editorconfig.enable
-              && profileToolsHome.editorconfig.settings."*".end_of_line == "lf";
-            assert profileToolsHome.programs.git.enable && profileToolsHome.programs.jujutsu.enable;
-            assert !profileToolsHome.programs.gh.enable && !profileToolsHome.programs.ssh.enable;
-            assert profileToolsHome.programs.git.signing.format == "ssh";
-            assert profileToolsHome.programs.gpg.enable && profileToolsHome.services.gpg-agent.enable;
-            assert !profileToolsHome.services.yubikey-agent.enable;
-            assert !(profileToolsHome.home.sessionVariables ? CODE_HOME);
-            assert homeShellDisabled profileToolsHome;
+              developerToolsHome.editorconfig.enable
+              && developerToolsHome.editorconfig.settings."*".end_of_line == "lf";
+            assert developerToolsHome.programs.git.enable && developerToolsHome.programs.jujutsu.enable;
+            assert !developerToolsHome.programs.gh.enable && !developerToolsHome.programs.ssh.enable;
+            assert developerToolsHome.programs.git.signing.format == "ssh";
+            assert developerToolsHome.programs.gpg.enable && developerToolsHome.services.gpg-agent.enable;
+            assert !developerToolsHome.services.yubikey-agent.enable;
+            assert developerToolsHome.home.sessionVariables.CODE_HOME == "/home/testuser/code";
+            assert developerToolsHome.programs.nixvim.enable;
+            assert homeShellDisabled developerToolsHome;
             assert !shellHome.programs.nixvim.enable && !shellHome.programs.opencode.enable;
             assert !(shellHome.home.sessionVariables ? CODE_HOME) && !shellHome.services.yubikey-agent.enable;
+            # `shell.default` keeps the interactive setup without the full toolkit.
+            assert !shellHome.programs.btop.enable && !shellHome.programs.yazi.enable;
+            assert !(hasPackage "glances" shellHome) && hasPackage "curl" shellHome;
+            # `shell.full` composes the everyday shell with the broader toolkit.
+            assert homeShellMatches fullShellHome;
+            assert fullShellHome.programs.btop.enable && fullShellHome.programs.yazi.enable;
+            assert hasPackage "glances" fullShellHome && hasPackage "unrar" fullShellHome;
+            assert unfreeNarrow fullShellHome;
             assert developerHome.home.sessionVariables.CODE_HOME == "/home/testuser/code";
+            assert developerHome.programs.nixvim.enable && developerHome.programs.nixvim.plugins.lsp.enable;
+            assert
+              toString developerHome.programs.nixvim.nixpkgs.source == toString inputs.nixvim.inputs.nixpkgs;
             assert
               !developerHome.programs.opencode.enable
               && !developerHome.programs.nixvim.plugins.codecompanion.enable;
             assert !developerHome.services.yubikey-agent.enable;
+            assert editorOnly.programs.nixvim.enable && !editorOnly.programs.nixvim.plugins.lsp.enable;
+            assert !(editorOnly.home.sessionVariables ? CODE_HOME);
             assert lib.hasSuffix "/gruvbox-dark-hard.yaml" (toString fidoHome.config.stylix.base16Scheme);
             assert !fidoHome.config.services.yubikey-agent.enable && fidoHome.config.services.gpg-agent.enable;
             assert builtins.elem fidoHome.pkgs.yubikey-manager fidoHome.config.home.packages;
@@ -403,17 +421,18 @@ in
             # Explicitly disabling the agent restores gpg-agent.
             assert !pivDisabledHome.config.services.yubikey-agent.enable;
             assert pivDisabledHome.config.services.gpg-agent.enable;
-            # home-ai is selectable on its own: the AI plugins and keybindings
-            # follow the effective plugin flags without home-developer.
-            assert aiOnly.config.programs.nixvim.enable;
-            assert aiOnly.config.programs.nixvim.plugins.codecompanion.enable;
-            assert aiOnly.config.programs.nixvim.plugins.opencode.enable;
-            assert builtins.any (k: k.key == "<leader>at") aiOnly.config.programs.nixvim.keymaps;
-            assert builtins.any (k: k.key == "<leader>oa") aiOnly.config.programs.nixvim.keymaps;
-            # AI tooling is part of the developer setup.
-            assert aiOnly.config.home.sessionVariables.CODE_HOME == "/home/testuser/code";
-            assert !aiOnly.config.services.ollama.enable;
-            assert localAi.config.services.ollama.enable;
+            # The add-on supplies AI tools without pulling in the base setup.
+            assert aiAddonOnly.programs.pi-coding-agent.enable;
+            assert !aiAddonOnly.programs.nixvim.enable && !aiAddonOnly.programs.nixvim.plugins.lsp.enable;
+            assert !(aiAddonOnly.home.sessionVariables ? CODE_HOME);
+            assert developerWithAi.programs.nixvim.enable;
+            assert developerWithAi.programs.nixvim.plugins.codecompanion.enable;
+            assert developerWithAi.programs.nixvim.plugins.opencode.enable;
+            assert builtins.any (k: k.key == "<leader>at") developerWithAi.programs.nixvim.keymaps;
+            assert builtins.any (k: k.key == "<leader>oa") developerWithAi.programs.nixvim.keymaps;
+            assert !developerWithAi.services.ollama.enable;
+            assert localAi.services.ollama.enable && localAiLegacy.services.ollama.enable;
+            assert !localAi.programs.pi-coding-agent.enable && !localAi.programs.nixvim.enable;
             # Plain GPG keeps the agent and its login hooks.
             assert gpgOnly.config.services.gpg-agent.enable;
             assert lib.hasInfix "gpgconf --launch gpg-agent" gpgOnly.config.programs.zsh.loginExtra;

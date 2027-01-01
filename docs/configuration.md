@@ -27,6 +27,24 @@ configs/
 Only leaf `inventory.nix` files declare entities. Hardware, disk, and helper
 files are imported by the native modules, never discovered on their own.
 
+## Selecting aspects
+
+Features live under `den.aspects`, named for what they add. A nested name
+distinguishes a smaller choice from a larger one or a variant:
+
+- `shell.default` is the everyday shell; `shell.full` adds the broader
+toolkit. `shell.account` sets the OS login shell and is not needed for either.
+- `desktop.system` enables the host desktop services; `desktop.profile` configures
+the user's desktop. `laptop.power` is separate from `bluetooth`.
+- `developer` bundles the editor, configured Git/GitHub CLI/Jujutsu, and
+EditorConfig defaults; add `developer.ai` for AI tooling. The local inference
+runtime is `feltnerm.local-ai` (with `feltnerm.ai` kept as an alias).
+
+Selecting a parent does not select its children. Put system aspects in the
+host's `includes`, account aspects in `users.<id>.includes`, and per-host Home
+Manager aspects in `users.<id>.home.includes`. Put shared Home Manager aspects
+in the shared profile's `includes` instead.
+
 ## Host schema
 
 ```nix
@@ -37,13 +55,13 @@ files are imported by the native modules, never discovered on their own.
   hostName = "markbook";              # optional, defaults to the directory name
   includes = [                        # optional Den aspects / inline modules
     { nixos.imports = [ inputs.hardware.nixosModules.apple-macbook-pro-11-1 ]; }
-    den.aspects.laptop
+    den.aspects.laptop.power
   ];
   # module = ./custom.nix;           # optional override
   # module = null;                    # skip the native module (aspect-only host)
   users.mark = {                      # optional; only listed users exist
     home = { };                       # enable an integrated Home Manager profile
-    includes = [ den.aspects.zsh-account ];
+    includes = [ den.aspects.shell.account ];
   };
 }
 ```
@@ -85,7 +103,7 @@ that account on that host, so the same profile can be refined per machine.
 # configs/home/mark/inventory.nix
 { den, ... }:
 {
-  includes = [ den.aspects.home-shell den.aspects.home-editor ];  # optional
+  includes = [ den.aspects.shell.full den.aspects.editor ];  # optional
   # module = ./default.nix;           # default; null for an aspect-only profile
   standalone = {
     systems = [ "x86_64-linux" "aarch64-darwin" ];   # omit or [] to reuse only

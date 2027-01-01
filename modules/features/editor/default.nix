@@ -7,7 +7,7 @@
   # on profiles that do not enable the editor.
   den.default.homeManager.imports = [ inputs.nixvim.homeModules.nixvim ];
 
-  den.aspects.home-editor.homeManager = {
+  den.aspects.editor.homeManager = {
     programs.nixvim = _: {
       config = {
         enable = true;

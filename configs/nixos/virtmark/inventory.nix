@@ -3,5 +3,5 @@
 { den, ... }:
 {
   system = "x86_64-linux";
-  includes = [ den.aspects.vm-base ];
+  includes = [ den.aspects.vm.qemu ];
 }

@@ -12,14 +12,9 @@
     # `hardware.facetimehd.enable` (see hardware.nix) pulls unfree firmware.
     (den.batteries.unfree [ "facetimehd-firmware" ])
     den.aspects.kanata
-    den.aspects.laptop
+    den.aspects.laptop.power
     den.aspects.bluetooth
-    den.aspects.desktop
+    den.aspects.desktop.system
   ];
-  users.mark = {
-    home = { };
-    includes = [
-      den.aspects.desktop
-    ];
-  };
+  users.mark.home.includes = [ den.aspects.desktop.profile ];
 }

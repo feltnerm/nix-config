@@ -1,8 +1,7 @@
 {
   # Native NixOS bundle. Importing this applies baseline policy and the
-  # native-option guarded defaults only; opt-in features (desktop, kanata,
-  # laptop, bluetooth, vm-base) are activated through Den aspects or their
-  # named `nixosModules.*` exports.
+  # native-option guarded defaults only; features such as desktop, Kanata,
+  # laptop power, Bluetooth, and QEMU guest support remain opt-in.
   imports = [
     ./base.nix
     ./security.nix
