@@ -1,6 +1,5 @@
-{ config, lib, ... }:
-{
-  editorconfig = lib.mkIf config.editorconfig.enable {
+_: {
+  editorconfig = {
     settings = {
       "*" = {
         "charset" = "utf-8";
@@ -17,5 +16,4 @@
       };
     };
   };
-
 }

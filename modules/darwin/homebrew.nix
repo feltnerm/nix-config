@@ -4,7 +4,7 @@
     enable = true;
   };
 
-  homebrew = lib.mkIf config.homebrew.enable {
+  homebrew = {
     onActivation = {
       # enable homebrew auto-update during nix-darwin activation
       autoUpdate = lib.mkDefault false;

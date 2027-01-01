@@ -15,8 +15,6 @@ in
   config = lib.mkIf config.programs.gpg.enable {
     home.packages = [ pinentry.package ];
 
-    programs.gpg = { };
-
     services.gpg-agent = {
       enable = lib.mkDefault true;
       enableSshSupport = lib.mkDefault true;

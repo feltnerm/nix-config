@@ -1,11 +1,10 @@
 {
-  config,
   lib,
   pkgs,
   ...
 }:
 {
-  fonts = lib.mkIf config.fonts.fontconfig.enable {
+  fonts = {
     packages = with pkgs; [
       # sans fonts
       comic-neue
