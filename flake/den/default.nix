@@ -4,6 +4,7 @@
 {
   imports = [
     inputs.den.flakeModule
+    (inputs.den.namespace "feltnerm" true)
     ./identity.nix
     ./users.nix
     ../../modules/features

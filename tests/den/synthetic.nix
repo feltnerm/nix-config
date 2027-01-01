@@ -1,5 +1,6 @@
 {
   den,
+  feltnerm,
   inputs,
   ...
 }:
@@ -50,11 +51,22 @@ in
     yubikey-fido-only = {
       userName = "testuser";
       includes = [
+        den.aspects.home-yubikey-fido
+        {
+          homeManager = minimalHome // {
+            stylix.base16Scheme = gruvbox;
+            services.gpg-agent.enable = true;
+          };
+        }
+      ];
+    };
+    yubikey-piv-disabled = {
+      userName = "testuser";
+      includes = [
         den.aspects.home-yubikey
         {
           homeManager = minimalHome // {
-            feltnerm.yubikey.enablePiv = false;
-            stylix.base16Scheme = gruvbox;
+            services.yubikey-agent.enable = false;
             services.gpg-agent.enable = true;
           };
         }
@@ -65,6 +77,13 @@ in
       includes = [
         den.aspects.home-ai
         den.aspects.home-editor
+        { homeManager = minimalHome; }
+      ];
+    };
+    local-ai = {
+      userName = "testuser";
+      includes = [
+        feltnerm.ai
         { homeManager = minimalHome; }
       ];
     };
