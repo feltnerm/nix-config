@@ -23,23 +23,23 @@ in
     shell-only = {
       userName = "testuser";
       includes = [
-        den.aspects.home-shell
+        den.aspects.shell.profile
         { homeManager = minimalHome; }
       ];
     };
     developer-only = {
       userName = "testuser";
       includes = [
-        den.aspects.home-developer
+        den.aspects.developer
         { homeManager = minimalHome; }
       ];
     };
     profile-tools-only = {
       userName = "testuser";
       includes = [
-        den.aspects.home-git-tools
-        den.aspects.home-gpg
-        den.aspects.home-editorconfig
+        den.aspects.git-tools
+        den.aspects.gpg
+        den.aspects.editorconfig
         {
           homeManager = minimalHome // {
             programs.gh.enable = false;
@@ -51,7 +51,7 @@ in
     yubikey-fido-only = {
       userName = "testuser";
       includes = [
-        den.aspects.home-yubikey-fido
+        den.aspects.yubikey.fido
         {
           homeManager = minimalHome // {
             stylix.base16Scheme = gruvbox;
@@ -63,7 +63,7 @@ in
     yubikey-piv-disabled = {
       userName = "testuser";
       includes = [
-        den.aspects.home-yubikey
+        den.aspects.yubikey
         {
           homeManager = minimalHome // {
             services.yubikey-agent.enable = false;
@@ -72,15 +72,36 @@ in
         }
       ];
     };
-    ai-only = {
+    editor-only = {
       userName = "testuser";
       includes = [
-        den.aspects.home-ai
-        den.aspects.home-editor
+        den.aspects.editor
+        { homeManager = minimalHome; }
+      ];
+    };
+    ai-addon-only = {
+      userName = "testuser";
+      includes = [
+        den.aspects.developer.ai
+        { homeManager = minimalHome; }
+      ];
+    };
+    developer-with-ai = {
+      userName = "testuser";
+      includes = [
+        den.aspects.developer
+        den.aspects.developer.ai
         { homeManager = minimalHome; }
       ];
     };
     local-ai = {
+      userName = "testuser";
+      includes = [
+        feltnerm.local-ai
+        { homeManager = minimalHome; }
+      ];
+    };
+    local-ai-legacy = {
       userName = "testuser";
       includes = [
         feltnerm.ai
@@ -90,8 +111,8 @@ in
     gpg-only = {
       userName = "testuser";
       includes = [
-        den.aspects.home-shell
-        den.aspects.home-gpg
+        den.aspects.shell.profile
+        den.aspects.gpg
         { homeManager = minimalHome; }
       ];
     };

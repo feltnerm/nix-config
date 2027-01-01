@@ -10,12 +10,7 @@
   includes = [
     { nixos.imports = [ inputs.disko.nixosModules.disko ]; }
     den.aspects.kanata
-    den.aspects.desktop
+    den.aspects.desktop.system
   ];
-  users.mark = {
-    home = { };
-    includes = [
-      den.aspects.desktop
-    ];
-  };
+  users.mark.home.includes = [ den.aspects.desktop.profile ];
 }

@@ -1,11 +1,11 @@
 {
-  # Select the OS and Home Manager classes independently at host and user scope.
+  # Select the system services and Home Manager profile independently.
   den.aspects.desktop = {
-    nixos = _: {
+    system.nixos = {
       services.greetd.enable = true;
       services.pipewire.enable = true;
       programs.hyprland.enable = true;
     };
-    homeManager.imports = [ ../../home-manager/desktop/enable.nix ];
+    profile.homeManager.imports = [ ../../home-manager/desktop/enable.nix ];
   };
 }

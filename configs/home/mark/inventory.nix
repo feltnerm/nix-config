@@ -4,14 +4,13 @@
 { den, ... }:
 {
   includes = [
-    den.aspects.home-shell
-    den.aspects.home-git-tools
-    den.aspects.home-gpg
-    den.aspects.home-editorconfig
-    den.aspects.home-developer
-    den.aspects.home-ai
-    den.aspects.home-editor
-    den.aspects.home-yubikey
+    den.aspects.shell.profile
+    den.aspects.git-tools
+    den.aspects.gpg
+    den.aspects.editorconfig
+    den.aspects.developer
+    den.aspects.developer.ai
+    den.aspects.yubikey
   ];
 
   standalone.systems = [

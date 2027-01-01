@@ -4,7 +4,7 @@
 { den, ... }:
 {
   den.users.mark.includes = [
-    den.aspects.zsh-account
+    den.aspects.shell.account
 
     # Account groups. The `user` class routes these to `users.users.mark` on
     # every host that lists the user. Credentials stay in each host's native

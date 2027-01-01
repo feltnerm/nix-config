@@ -4,7 +4,7 @@
   system = "x86_64-linux";
   module = null;
   includes = [
-    den.aspects.desktop
+    den.aspects.desktop.system
     { nixos.system.stateVersion = "25.11"; }
   ];
   users.desktopuser = {

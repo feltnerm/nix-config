@@ -32,32 +32,32 @@
     includes = [ { nixos.environment.variables.DEN_UNACCEPTED_BY_DEFAULT = "unaccepted"; } ];
   };
   users.desktopuser = {
-    classes = [ "homeManager" ];
-    acceptHostContent = false;
+    # Even with host content accepted, the desktop profile must not enable OS services.
+    acceptHostContent = true;
     home = {
       profile = null;
+      includes = [
+        den.aspects.desktop.profile
+        {
+          homeManager = {
+            home.stateVersion = "25.05";
+            stylix.enable = false;
+          };
+        }
+      ];
     };
-    includes = [
-      den.aspects.desktop
-      {
-        homeManager = {
-          home.stateVersion = "25.05";
-          stylix.enable = false;
-        };
-      }
-    ];
   };
   users.account = {
     acceptHostContent = false;
     includes = [
-      den.aspects.zsh-account
+      den.aspects.shell.account
       { nixos.environment.variables.DEN_UNACCEPTED_USER = "not forwarded"; }
     ];
   };
   users.account-with-shell-override = {
     acceptHostContent = false;
     includes = [
-      den.aspects.zsh-account
+      den.aspects.shell.account
       { user.shell = "/bin/sh"; }
     ];
   };

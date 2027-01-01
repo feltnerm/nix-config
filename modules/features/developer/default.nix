@@ -1,4 +1,10 @@
-_: {
-  den.aspects.home-developer.homeManager.imports = [ ../../home-manager/developer/default.nix ];
-  den.aspects.home-ai.homeManager.imports = [ ../../home-manager/developer/ai/default.nix ];
+{ den, ... }:
+{
+  den.aspects.developer = {
+    includes = [ den.aspects.editor ];
+    homeManager.imports = [ ../../home-manager/developer/default.nix ];
+
+    # Optional tooling for the developer setup, not another copy of it.
+    ai.homeManager.imports = [ ../../home-manager/developer/ai/addon.nix ];
+  };
 }
