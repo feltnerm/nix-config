@@ -1,18 +1,8 @@
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-{
+  # Native-option guards for the GUI stack. These apply even when a host does
+  # not select the Den `desktop` aspect; actual activation stays opt-in.
   imports = [
-    ./fonts.nix
     ./defaults.nix
+    ./fonts.nix
   ];
-
-  # Preserve the option for consumers of nixosModules.default. The native
-  # service defaults above also apply when consumers enable services directly.
-  options.feltnerm.gui.enable = lib.mkEnableOption "GUI stack (Hyprland + greetd + terminal)";
-
-  config = lib.mkIf config.feltnerm.gui.enable (import ./desktop.nix { inherit lib pkgs; });
 }

@@ -1,6 +1,6 @@
 # VMs
 
-`virtmark` is the test VM used by CI. It is declared in the [Den inventory](../flake/den/inventory.nix), with settings in `configs/nixos/virtmark/`. It still has two native NixOS build targets:
+`virtmark` is the test VM used by CI. It is declared in [`configs/nixos/virtmark/inventory.nix`](../configs/nixos/virtmark/inventory.nix), with settings in `configs/nixos/virtmark/`. It still has two native NixOS build targets:
 
 - `vm`: boots directly into the NixOS kernel (used in PR and main CI).
 - `vmWithBootLoader`: boots through the guest bootloader.

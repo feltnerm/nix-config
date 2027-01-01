@@ -5,13 +5,13 @@ Generic instructions for adding, installing, and maintaining NixOS hosts in this
 ## Overview
 - Hosts live under `configs/nixos/<host>/`
 - Common options and modules in `modules/nixos/*`
-- Host entries in [`flake/den/inventory.nix`](../flake/den/inventory.nix); see [Den conventions](den-conventions.md) for config paths and opt-outs
+- Each host declares itself in `configs/<class>/<host>/inventory.nix`; see [Configuration layout](configuration.md) for the schema and discovery rules
 
 ## Add a New Host
 1. Create `configs/nixos/<host>/default.nix` with the host's settings and hardware imports, including disko if needed. The Den compatibility layer already imports the common modules.
-2. Declare `den.hosts.x86_64-linux.<host>` in the inventory. Add users under that entry; enable the `homeManager` class for users whose profiles the host should manage.
-3. Add the corresponding `user/<name>.nix` and, for integrated homes, `home/<name>.nix` and the shared home module. See the [home guide](homes.md).
-4. Build without activating: `nix build '.#nixosConfigurations.<host>.config.system.build.toplevel'`.
+2. Create `configs/nixos/<host>/inventory.nix` declaring `system` and the aspects the host selects. Add accounts under `users.<name>`; set `home = { }` for users whose Home Manager profile the host should manage. See the [Configuration layout](configuration.md) for the full schema.
+3. Add the corresponding `user/<name>.nix` and, for integrated homes, `home/<name>.nix`. See the [home guide](homes.md).
+4. `git add` the new files, then build without activating: `nix build '.#nixosConfigurations.<host>.config.system.build.toplevel'`.
 5. Add any host-specific notes to the host's `README.md`.
 
 ## Install (Generic)

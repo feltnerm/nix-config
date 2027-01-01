@@ -204,7 +204,8 @@ let
   hostedMatches =
     name: stateVersion: theme:
     let
-      c = nixosConfigurations.${name}.config;
+      host = nixosConfigurations.${name};
+      c = host.config;
       account = c.users.users.mark;
       hm = c.home-manager;
       profile = hm.users.mark;
@@ -215,6 +216,7 @@ let
     && account.isNormalUser
     && account.createHome
     && account.home == "/home/mark"
+    && toString account.shell == toString host.pkgs.zsh
     && builtins.elem "mark" account.extraGroups
     && builtins.elem "wheel" account.extraGroups
     && !hm.useGlobalPkgs
@@ -241,11 +243,13 @@ let
   fixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
     imports = [
       ../../flake/den
+      ../../flake/den/inventory.nix
       inputs.home-manager.flakeModules.default
     ];
   };
   synthetic = (fixture.extendModules { modules = [ ./synthetic.nix ]; }).config.flake;
-  testHost = synthetic.nixosConfigurations.smoke.config;
+  smokeHost = synthetic.nixosConfigurations.smoke;
+  testHost = smokeHost.config;
   hostOnly = synthetic.nixosConfigurations.desktop-host-only.config;
   mac = synthetic.darwinConfigurations.smoke-mac;
   testMac = mac.config;
@@ -267,10 +271,21 @@ let
   developerHome = synthetic.homeConfigurations.developer-only.config;
   profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
-  missing =
+  hostWithTypo =
     (fixture.extendModules {
-      modules = [ { den.hosts.x86_64-linux.missing = { }; } ];
-    }).config.flake.nixosConfigurations.missing;
+      modules = [ { den.hosts.x86_64-linux.typo.loadConfg = false; } ];
+    }).config.den.hosts.x86_64-linux.typo;
+  invalidFixture = inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
+    imports = [
+      ../../flake/den
+      ../../flake/den/inventory.nix
+      inputs.home-manager.flakeModules.default
+    ];
+    feltnerm.conventions.configsPath = ./configs-invalid;
+  };
+  invalid = builtins.tryEval (
+    builtins.attrNames invalidFixture.config.flake.nixosConfigurations or { }
+  );
 in
 {
   perSystem =
@@ -380,11 +395,17 @@ in
             assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
             assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
             assert testHost.environment.variables.DEN_HOST == "host-fallback";
+            assert smokeHost.options ? disko.devices;
             assert testHost.services.kanata.keyboards.internalKeyboard.devices == [ "/dev/input/fixture" ];
             assert !testHost.services.kanata.enable && !(testHost.systemd.services ? kanata-internalKeyboard);
             assert testHost.environment.variables.DEN_USER == "user-default";
             assert testHost.users.users.testuser.description == "inline-user";
             assert testHost.users.users.account.name == "account" && !(testHost.home-manager.users ? account);
+            assert toString testHost.users.users.account.shell == toString smokeHost.pkgs.zsh;
+            assert testHost.users.users.account-with-shell-override.shell == "/bin/sh";
+            assert !(testHost.home-manager.users ? account-with-shell-override);
+            assert testHost.users.users.renamed-login.description == "renamed-account";
+            assert !(testHost.users.users ? renamed);
             assert !(testHost.environment.variables ? DEN_UNACCEPTED_USER);
             assert !testHost.users.users.testuser.createHome;
             assert testHost.home-manager.users.testuser.home.homeDirectory == "/custom-home";
@@ -399,7 +420,10 @@ in
             assert
               inlineHome.home.username == "testuser" && !(inlineHome.home.sessionVariables ? DEN_SHARED_HOME);
             assert testHome.options ? age;
-            assert !(builtins.tryEval missing.config.networking.hostName).success;
+            # Force the entity schema, not the later convention-file lookup.
+            assert !(builtins.tryEval (builtins.attrNames hostWithTypo)).success;
+            # A discovered host with no module and no `module = null` is rejected.
+            assert !invalid.success;
             pkgs.runCommand "den-conventions" { } "touch $out";
         }
         // {

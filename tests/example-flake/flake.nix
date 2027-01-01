@@ -46,7 +46,8 @@
       };
     in
     {
-      # Minimal NixOS configuration to validate downstream usage
+      # Minimal NixOS configuration to validate downstream usage of the
+      # Den-free native bundle.
       nixosConfigurations.test-minimal = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
@@ -79,86 +80,59 @@
       };
 
       checks.x86_64-linux = {
+        # Both Home Manager export names resolve to the same bundle.
+        export-home-modules =
+          let
+            bundle = feltnerm-config.homeManagerModules.default;
+            wrapped = feltnerm-config.homeModules.default;
+          in
+          assert wrapped._class == "homeManager";
+          assert builtins.isPath bundle;
+          assert (builtins.isFunction (import bundle) || builtins.isAttrs (import bundle));
+          nixpkgs.legacyPackages.x86_64-linux.runCommand "export-home-modules" { } "touch $out";
+
         example-build =
           let
             minimal = self.nixosConfigurations.test-minimal;
-            withKanata = minimal.extendModules { modules = [ { feltnerm.kanata.enable = true; } ]; };
-            withLaptop = minimal.extendModules {
-              modules = [
-                { feltnerm.laptop.enable = true; }
-                { services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC = "powersave"; }
-              ];
+            withSsh = minimal.extendModules { modules = [ { services.openssh.enable = true; } ]; };
+            withDesktop = minimal.extendModules {
+              modules = [ { programs.hyprland.enable = true; } ];
             };
-            withBluetooth = minimal.extendModules {
-              modules = [
-                {
-                  feltnerm.bluetooth.enable = true;
-                  hardware.bluetooth.powerOnBoot = false;
-                }
-              ];
-            };
-            withNetworking = minimal.extendModules {
-              modules = [
-                {
-                  feltnerm.networking.enable = true;
-                  networking.firewall.enable = false;
-                  networking.useDHCP = false;
-                }
-              ];
-            };
-            withSsh = minimal.extendModules {
-              modules = [
-                {
-                  services.openssh.enable = true;
-                  services.openssh.settings.PasswordAuthentication = false;
-                }
-              ];
-            };
-            withDesktop = minimal.extendModules { modules = [ { feltnerm.gui.enable = true; } ]; };
-            withNativeServices = minimal.extendModules {
-              modules = [
-                {
-                  programs.hyprland.enable = true;
-                  services.pipewire.enable = true;
-                  fonts.fontconfig.enable = false;
-                }
-              ];
-            };
+            withVm = minimal.extendModules { modules = [ feltnerm-config.nixosModules.vm-base ]; };
           in
+          # Baseline policy is always applied.
+          assert minimal.config.security.sudo.execWheelOnly;
+          assert minimal.config.security.rtkit.enable;
+          assert builtins.elem "@wheel" minimal.config.nix.settings.allowed-users;
+          assert minimal.config.boot.zfs.forceImportRoot == false;
+          assert minimal.config.console.useXkbConfig;
+          assert minimal.config.services.xserver.xkb.options == "caps:escape";
+          # Opt-in features stay off when only the default bundle is imported.
           assert !minimal.config.services.kanata.enable;
-          assert withKanata.config.services.kanata.enable;
-          assert nixpkgs.lib.hasInfix "(deflayer symbols"
-            withKanata.config.services.kanata.keyboards.internalKeyboard.config;
           assert !minimal.config.services.tlp.enable && !minimal.config.services.thermald.enable;
-          assert withLaptop.config.services.tlp.enable && withLaptop.config.services.thermald.enable;
-          assert withLaptop.config.services.tlp.settings.CPU_SCALING_GOVERNOR_ON_AC == "powersave";
-          assert !withLaptop.config.services.blueman.enable;
-          assert !minimal.config.hardware.bluetooth.enable;
-          assert
-            withBluetooth.config.hardware.bluetooth.enable && withBluetooth.config.services.blueman.enable;
-          assert
-            !withBluetooth.config.hardware.bluetooth.powerOnBoot && !withBluetooth.config.services.tlp.enable;
-          assert
-            !minimal.config.feltnerm.networking.enable && !minimal.config.networking.networkmanager.enable;
-          assert withNetworking.config.networking.networkmanager.enable;
-          assert
-            !withNetworking.config.networking.firewall.enable && !withNetworking.config.networking.useDHCP;
-          assert minimal.config.security.sudo.execWheelOnly && minimal.config.security.rtkit.enable;
-          assert !minimal.config.services.openssh.enable && !minimal.config.boot.initrd.network.ssh.enable;
+          assert !minimal.config.hardware.bluetooth.enable && !minimal.config.services.blueman.enable;
+          assert !minimal.config.programs.hyprland.enable && !minimal.config.services.greetd.enable;
+          assert !minimal.config.services.pipewire.enable;
+          assert !minimal.config.services.openssh.enable;
+          # Guarded defaults engage with native options.
           assert withSsh.config.services.openssh.settings.PermitRootLogin == "no";
-          assert !withSsh.config.services.openssh.settings.PasswordAuthentication;
+          assert withSsh.config.services.openssh.settings.PasswordAuthentication;
           assert withSsh.config.boot.initrd.network.ssh.enable;
-          assert !minimal.config.programs.hyprland.enable && !minimal.config.services.pipewire.enable;
-          assert withDesktop.config.programs.hyprland.enable && withDesktop.config.services.greetd.enable;
-          assert withDesktop.config.services.pipewire.enable;
-          assert !withNativeServices.config.feltnerm.gui.enable;
-          assert withNativeServices.config.programs.hyprland.withUWSM;
-          assert
-            withNativeServices.config.services.pipewire.alsa.enable
-            && withNativeServices.config.services.pipewire.pulse.enable;
-          assert
-            !(builtins.elem withNativeServices.pkgs.nerd-fonts.iosevka withNativeServices.config.fonts.packages);
+          assert withDesktop.config.programs.hyprland.withUWSM;
+          assert withDesktop.config.programs.hyprlock.enable;
+          assert withDesktop.config.services.hypridle.enable;
+          assert withDesktop.config.security.polkit.enable;
+          assert withDesktop.config.xdg.portal.enable && withDesktop.config.programs.uwsm.enable;
+          assert !withDesktop.config.services.xserver.enable;
+          # The named vm-base bundle is a standalone opt-in.
+          assert !withVm.config.networking.networkmanager.enable;
+          assert withVm.config.networking.useDHCP && withVm.config.networking.firewall.enable;
+          assert withVm.config.services.openssh.enable;
+          assert !withVm.config.services.openssh.settings.PasswordAuthentication;
+          assert withVm.config.services.cloud-init.enable && withVm.config.services.qemuGuest.enable;
+          assert !withVm.config.documentation.enable;
           minimal.config.system.build.toplevel;
+
         example-home =
           let
             home = self.homeConfigurations.testuser;

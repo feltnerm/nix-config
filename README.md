@@ -5,39 +5,7 @@
 [![GH Pages](https://github.com/feltnerm/nix-config/actions/workflows/gh-pages.yml/badge.svg)](https://github.com/feltnerm/nix-config/actions/workflows/gh-pages.yml)
 [![Update flake.lock](https://github.com/feltnerm/nix-config/actions/workflows/update-flake-lock.yml/badge.svg)](https://github.com/feltnerm/nix-config/actions/workflows/update-flake-lock.yml)
 
-Personal NixOS, nix-darwin, and Home Manager setup using flake-parts and a small `feltnerm` module to define hosts and users.
-
-## Common Tasks
-
-### Development
-```sh
-# Enter dev shell
-nix develop
-
-# Update inputs and commit lockfile
-nix flake update --commit-lock-file
-```
-
-### Formatting & Checks
-```sh
-# Run flake checks
-nix flake check
-
-# Format with treefmt
-nix fmt
-```
-
-### Packages
-```sh
-# Build a package
-nix build .#<pkg>
-# Run the built binary (if applicable)
-./result/bin/<pkg>
-```
-
-## VM Development
-
-See the [VM guide](docs/vms.md) for detailed VM build/run instructions.
+personal nix config.
 
 ## Inspiration
 

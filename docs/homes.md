@@ -1,6 +1,6 @@
 # Homes
 
-[Den's inventory](../flake/den/inventory.nix) declares both standalone homes and the users whose homes are managed by a host. Both use `configs/home/<user>/default.nix`; integrated users also load `configs/<class>/<host>/home/<user>.nix`. See [Den conventions](den-conventions.md) for fallback paths and per-layer opt-outs.
+Each host declares its own accounts in [`configs/<class>/<host>/inventory.nix`](../configs/nixos/codemonkey/inventory.nix); shared profiles live under `configs/home/<profile>/`. See the [Configuration layout](configuration.md) for the full schema.
 
 ## Standalone homes
 
@@ -13,11 +13,11 @@ home-manager switch --flake '.#mark@aarch64-darwin'  # Apple Silicon
 
 Use `home-manager build` in place of `switch` to build without activating. The former `legacyPackages.<system>.homeConfigurations.mark` outputs have been removed.
 
-To add a standalone profile, declare `den.homes.<system>.<name>` in the inventory and add its shared home module. Den appends `@<system>` to the output names when the same name is declared on more than one system.
+To add a standalone profile, create `configs/home/<profile>/default.nix` (the native Home Manager module) and `configs/home/<profile>/inventory.nix`, and list the systems to publish under `standalone.systems`. Den appends `@<system>` to the output names when the same name is published on more than one system. See the [Configuration layout](configuration.md) for the profile schema.
 
 ## Integrated homes
 
-Declare the user under `den.hosts.<system>.<host>.users` with `classes = [ "homeManager" ];`. Rebuild the host to activate its integrated home; it is not a separate standalone output.
+Declare the user under `users` in the host's `inventory.nix` with `home = { }` (or `home.profile` to select another profile). Rebuild the host to activate its integrated home; it is not a separate standalone output.
 
 ```sh
 sudo nixos-rebuild switch --flake '.#markbook'

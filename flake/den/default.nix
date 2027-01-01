@@ -1,22 +1,16 @@
+# Shared by the production flake and synthetic checks. The production
+# inventory is imported separately by flake/default.nix.
 { inputs, ... }:
 {
   imports = [
     inputs.den.flakeModule
-    ./settings.nix
-    ./compatibility.nix
-    ./conventions.nix
-    ./kanata.nix
-    ./laptop.nix
-    ./bluetooth.nix
-    ./security.nix
-    ./desktop.nix
-    ./darwin.nix
-    ./home-shell.nix
-    ./home-profile.nix
-    ./home-developer.nix
-    ./home-theme.nix
-    ./home-yubikey.nix
+    ./options.nix
+    ./identity.nix
+    ../../modules/features
   ];
+
+  # Reject undeclared inventory fields on hosts; other entity kinds stay open.
+  den.schema.host.isStrict = true;
 
   # Den also supplies flake-parts' `systems`. Define the list here only.
   den.systems = [
@@ -24,6 +18,28 @@
     "x86_64-linux"
   ];
 
-  # Require explicit host acceptance of user-scope OS modules.
+  # Require explicit host acceptance of user-scope OS modules. Den's transition
+  # defaults otherwise leak user content into hosts; this adopts the end state
+  # early. Drop once Den removes the flag (upstream denful/den#750).
   den.migrations.user-host-content.acknowledged = true;
+
+  # Class modules every Den-built configuration gets.
+  den.default = {
+    nixos.imports = [
+      ../../modules/shared
+      ../../modules/nixos/base.nix
+      inputs.stylix.nixosModules.stylix
+      inputs.agenix.nixosModules.default
+      inputs.nix-topology.nixosModules.default
+    ];
+    darwin.imports = [
+      ../../modules/shared
+      inputs.stylix.darwinModules.stylix
+      inputs.agenix.darwinModules.default
+    ];
+    homeManager = {
+      imports = [ ../../modules/home-manager/base.nix ];
+      nixpkgs.config.allowUnfree = true;
+    };
+  };
 }
