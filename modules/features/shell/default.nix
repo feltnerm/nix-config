@@ -6,10 +6,19 @@
   # The account-only aspect lives alongside the shell feature.
   imports = [ ./accounts.nix ];
 
-  den.aspects.shell.profile = {
-    homeManager.imports = [ ../../home-manager/shell.nix ];
-    # `unrar` (installed by the shell module) is unfree; allow just that
-    # package where the shell is selected instead of a blanket `allowUnfree`.
-    includes = [ (den.batteries.unfree [ "unrar" ]) ];
+  # Everyday shell: prompt, history, keybindings, aliases, and the tools worth
+  # having on any machine you log into.
+  den.aspects.shell.default.homeManager.imports = [ ../../home-manager/shell/default.nix ];
+
+  # The full toolkit, composed on top of the everyday shell.
+  den.aspects.shell.full = {
+    includes = [
+      den.aspects.shell.default
+      # `unrar` (installed by the full toolkit) is unfree; allow just that
+      # package where the full shell is selected instead of a blanket
+      # `allowUnfree`.
+      (den.batteries.unfree [ "unrar" ])
+    ];
+    homeManager.imports = [ ../../home-manager/shell/extras.nix ];
   };
 }

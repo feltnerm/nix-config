@@ -4,7 +4,7 @@
 { den, ... }:
 {
   includes = [
-    den.aspects.shell.profile
+    den.aspects.shell.full
     den.aspects.git-tools
     den.aspects.gpg
     den.aspects.editorconfig

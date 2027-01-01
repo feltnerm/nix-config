@@ -1,13 +1,11 @@
 {
-  config,
   lib,
-  pkgs,
   ...
 }:
 {
   imports = [
     (import ./git/tools.nix { inherit lib; })
-    (import ./shell.nix { inherit config lib pkgs; })
+    ./shell.nix
   ];
 
   programs.home-manager.enable = lib.mkDefault true;

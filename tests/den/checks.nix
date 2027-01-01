@@ -20,7 +20,7 @@ let
 
   hasPackage = name: c: builtins.any (p: (p.pname or p.name or "") == name) c.home.packages;
 
-  # `unrar` (installed by shell.profile) is the only unfree package; the unfree
+  # `unrar` (installed by shell.full) is the only unfree package; the unfree
   # battery allows it by name while the blanket `allowUnfree` stays off.
   unfreeNarrow = c: c.unfree.packages == [ "unrar" ] && !(c.nixpkgs.config.allowUnfree or false);
 
@@ -273,6 +273,7 @@ let
   testHome = synthetic.homeConfigurations."testuser@smoke";
   inlineHome = synthetic.homeConfigurations.inline.config;
   shellHome = synthetic.homeConfigurations.shell-only.config;
+  fullShellHome = synthetic.homeConfigurations.shell-full-only.config;
   developerHome = synthetic.homeConfigurations.developer-only.config;
   profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
@@ -392,6 +393,14 @@ in
             assert homeShellDisabled profileToolsHome;
             assert !shellHome.programs.nixvim.enable && !shellHome.programs.opencode.enable;
             assert !(shellHome.home.sessionVariables ? CODE_HOME) && !shellHome.services.yubikey-agent.enable;
+            # `shell.default` keeps the interactive setup without the full toolkit.
+            assert !shellHome.programs.btop.enable && !shellHome.programs.yazi.enable;
+            assert !(hasPackage "glances" shellHome) && hasPackage "curl" shellHome;
+            # `shell.full` composes the everyday shell with the broader toolkit.
+            assert homeShellMatches fullShellHome;
+            assert fullShellHome.programs.btop.enable && fullShellHome.programs.yazi.enable;
+            assert hasPackage "glances" fullShellHome && hasPackage "unrar" fullShellHome;
+            assert unfreeNarrow fullShellHome;
             assert developerHome.home.sessionVariables.CODE_HOME == "/home/testuser/code";
             assert developerHome.programs.nixvim.enable && developerHome.programs.nixvim.plugins.lsp.enable;
             assert

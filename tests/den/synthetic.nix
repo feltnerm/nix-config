@@ -23,7 +23,14 @@ in
     shell-only = {
       userName = "testuser";
       includes = [
-        den.aspects.shell.profile
+        den.aspects.shell.default
+        { homeManager = minimalHome; }
+      ];
+    };
+    shell-full-only = {
+      userName = "testuser";
+      includes = [
+        den.aspects.shell.full
         { homeManager = minimalHome; }
       ];
     };
@@ -111,7 +118,7 @@ in
     gpg-only = {
       userName = "testuser";
       includes = [
-        den.aspects.shell.profile
+        den.aspects.shell.full
         den.aspects.gpg
         { homeManager = minimalHome; }
       ];
