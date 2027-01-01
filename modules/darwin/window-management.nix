@@ -1,7 +1,6 @@
-{ config, lib, ... }:
-{
+_: {
   services = {
-    yabai = lib.mkIf config.services.yabai.enable {
+    yabai = {
       config = {
         focus_follows_mouse = "off";
         mouse_follows_focus = "off";
@@ -26,7 +25,7 @@
         window_topmost = "off";
       };
     };
-    skhd = lib.mkIf config.services.skhd.enable {
+    skhd = {
       skhdConfig = ''
         # Focus
         alt - h : yabai -m window --focus west

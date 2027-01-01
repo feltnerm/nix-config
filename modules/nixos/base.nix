@@ -12,7 +12,7 @@
       copySystemConfiguration = lib.mkDefault false;
 
       # auto-upgrade the system weekly
-      autoUpgrade = lib.mkIf config.system.autoUpgrade.enable {
+      autoUpgrade = {
         dates = lib.mkDefault "weekly";
         allowReboot = lib.mkDefault false;
       };
