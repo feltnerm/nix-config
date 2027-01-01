@@ -1,8 +1,10 @@
-{ pkgs, ... }:
-let
+{ writeShellApplication }:
+writeShellApplication {
   name = "chuckscii";
-in
-pkgs.writeShellApplication {
-  inherit name;
   text = builtins.readFile ./chuckscii.sh;
+  inheritPath = false;
+  meta = {
+    description = "Print an ASCII portrait";
+    mainProgram = "chuckscii";
+  };
 }

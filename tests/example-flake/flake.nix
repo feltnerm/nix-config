@@ -167,6 +167,9 @@
                 }
               ];
             };
+            yubikeyWithoutProfile = home.extendModules {
+              modules = [ { feltnerm.yubikey.enable = true; } ];
+            };
           in
           assert !home.config.programs.zsh.enable && !home.config.programs.tmux.enable;
           assert withShell.config.programs.zsh.enable && withShell.config.programs.zsh.history.save == 42;
@@ -181,7 +184,9 @@
           assert withDesktop.config.wayland.windowManager.hyprland.enable;
           assert withDesktop.config.programs.firefox.enable && withDesktop.config.programs.ghostty.enable;
           assert withDesktop.config.feltnerm.home.gui.firefoxProfiles == [ "testuser" ];
-          assert withDesktop.config.stylix.targets.firefox.profileNames == [ "mark" ];
+          assert withDesktop.config.programs.firefox.profiles ? testuser;
+          assert withDesktop.config.programs.firefox.profiles.testuser.name == "testuser";
+          assert withDesktop.config.stylix.targets.firefox.profileNames == [ "testuser" ];
           assert home.config.programs.bash.enable;
           assert home.config.feltnerm.theme == "gruvbox-dark-hard";
           assert withTheme.config.feltnerm.theme == "catppuccin-latte";
@@ -190,6 +195,9 @@
           assert !home.config.services.yubikey-agent.enable;
           assert
             withYubikey.config.services.yubikey-agent.enable && !withYubikey.config.services.gpg-agent.enable;
+          # Legacy public boundary: `feltnerm.yubikey.enable` alone is not
+          # enough; the profile toggle still has to be on.
+          assert !yubikeyWithoutProfile.config.services.yubikey-agent.enable;
           home.activationPackage;
       };
 

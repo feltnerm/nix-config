@@ -45,6 +45,162 @@ in
       };
     };
 
+    # AI keybindings and which-key groups live with the plugins they drive and
+    # follow the effective plugin enable flags, so selecting `home-ai` without
+    # `home-developer` still wires them up.
+    programs.nixvim = {
+      keymaps =
+        lib.optionals config.programs.nixvim.plugins.codecompanion.enable [
+          {
+            key = "<leader>at";
+            action = "<cmd>CodeCompanionChat Toggle<cr>";
+            options = {
+              desc = "codecompanion chat toggle";
+            };
+          }
+          {
+            key = "<leader>ai";
+            mode = [
+              "n"
+              "v"
+            ];
+            action = "<cmd>CodeCompanion<cr>";
+            options = {
+              desc = "codecompanion inline";
+            };
+          }
+          {
+            key = "<leader>aa";
+            mode = [
+              "n"
+              "v"
+            ];
+            action = "<cmd>CodeCompanionActions<cr>";
+            options = {
+              desc = "codecompanion actions";
+            };
+          }
+          {
+            key = "<leader>al";
+            action = "<cmd>CodeCompanionCLI<cr>";
+            options = {
+              desc = "codecompanion cli";
+            };
+          }
+          {
+            key = "<leader>aL";
+            action = "<cmd>CodeCompanionCLI!<cr>";
+            options = {
+              desc = "codecompanion cli (submit)";
+            };
+          }
+          {
+            key = "<leader>ax";
+            mode = "v";
+            action = "<cmd>CodeCompanionChat Add<cr>";
+            options = {
+              desc = "codecompanion add to chat";
+            };
+          }
+        ]
+        ++ lib.optionals config.programs.nixvim.plugins.opencode.enable [
+          {
+            key = "<leader>oa";
+            mode = [
+              "n"
+              "x"
+            ];
+            action = "<cmd>lua require('opencode').ask('@this: ', { submit = true })<cr>";
+            options = {
+              desc = "opencode ask";
+            };
+          }
+          {
+            key = "<leader>ox";
+            mode = [
+              "n"
+              "x"
+            ];
+            action = "<cmd>lua require('opencode').select()<cr>";
+            options = {
+              desc = "opencode select action";
+            };
+          }
+          {
+            key = "<leader>ot";
+            mode = "n";
+            action = "<cmd>lua require('opencode').toggle()<cr>";
+            options = {
+              desc = "opencode toggle";
+            };
+          }
+          {
+            key = "<leader>or";
+            mode = [
+              "n"
+              "x"
+            ];
+            action = "v:lua.require'opencode'.operator('@this ')";
+            options = {
+              desc = "opencode add range";
+              expr = true;
+            };
+          }
+          {
+            key = "<leader>ol";
+            mode = "n";
+            action = "v:lua.require'opencode'.operator('@this ') .. '_'";
+            options = {
+              desc = "opencode add line";
+              expr = true;
+            };
+          }
+          {
+            key = "<leader>oU";
+            mode = "n";
+            action = "<cmd>lua require('opencode').command('session.half.page.up')<cr>";
+            options = {
+              desc = "opencode scroll up";
+            };
+          }
+          {
+            key = "<leader>oD";
+            mode = "n";
+            action = "<cmd>lua require('opencode').command('session.half.page.down')<cr>";
+            options = {
+              desc = "opencode scroll down";
+            };
+          }
+        ];
+
+      plugins = {
+        opencode = {
+          enable = lib.mkDefault true;
+          settings = {
+            # provider = {
+            #   enabled = lib.mkDefault "snacks";
+            # };
+          };
+        };
+
+        which-key.settings.spec =
+          lib.optionals config.programs.nixvim.plugins.codecompanion.enable [
+            {
+              __unkeyed-1 = "<leader>a";
+              group = "CodeCompanion";
+              icon = "󰡣 ";
+            }
+          ]
+          ++ lib.optionals config.programs.nixvim.plugins.opencode.enable [
+            {
+              __unkeyed-1 = "<leader>o";
+              group = "OpenCode";
+              icon = "󰚩 ";
+            }
+          ];
+      };
+    };
+
     home = {
       shellAliases.nvimz = ''nvim -c "lua vim.defer_fn(function() vim.cmd('CodeCompanionCLI') end, 100)"'';
 

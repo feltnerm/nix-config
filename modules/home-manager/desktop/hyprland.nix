@@ -81,6 +81,8 @@
         nwg-bar
         awww
         wl-clipboard-rs
+        # used by the hypridle listeners below
+        brightnessctl
       ];
     };
 

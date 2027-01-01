@@ -1,7 +1,5 @@
+# Keep nix-shell on the same locked dev shell as nix develop.
 {
-  pkgs ? import <nixpkgs> { },
+  system ? builtins.currentSystem,
 }:
-let
-  flake = builtins.getFlake (toString ./.);
-in
-flake.devShells.${pkgs.system}.default
+(builtins.getFlake (toString ./.)).devShells.${system}.default

@@ -1,4 +1,3 @@
-{ enabled }:
 {
   pkgs,
   lib,
@@ -23,7 +22,7 @@ in
     };
   };
 
-  config = lib.mkIf (enabled config) {
+  config = lib.mkIf cfg.enable {
     services.yubikey-agent.enable = lib.mkDefault cfg.enablePiv;
 
     # Ensure GnuPG agent is disabled when using yubikey-agent (PIV)

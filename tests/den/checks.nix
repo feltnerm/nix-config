@@ -18,6 +18,8 @@ let
   virtmark = nixosConfigurations.virtmark.config;
   linuxHome = homeConfigurations."mark@x86_64-linux";
 
+  hasPackage = name: c: builtins.any (p: (p.pname or p.name or "") == name) c.home.packages;
+
   kanataMatches =
     name: keyboard:
     let
@@ -134,7 +136,7 @@ let
     && builtins.elem pkgs.xdg-utils c.environment.systemPackages;
 
   homeDesktopMatches =
-    c:
+    username: c:
     c.wayland.windowManager.hyprland.enable
     && !c.wayland.windowManager.hyprland.systemd.enable
     && c.programs.firefox.enable
@@ -144,8 +146,8 @@ let
     && c.services.hypridle.enable
     && c.services.cliphist.enable
     && c.services.mako.enable
-    && c.programs.firefox.profiles ? mark
-    && c.stylix.targets.firefox.profileNames == [ "mark" ];
+    && builtins.hasAttr username c.programs.firefox.profiles
+    && c.stylix.targets.firefox.profileNames == [ username ];
 
   homeDesktopDisabled =
     c:
@@ -226,7 +228,8 @@ let
     && profile.home.homeDirectory == "/home/mark"
     && profile.home.stateVersion == "25.05"
     && profile.feltnerm.theme == theme
-    && homeDesktopMatches profile
+    && profile.programs.firefox.profiles.mark.name == "Mark Feltner"
+    && homeDesktopMatches "mark" profile
     && homeFeaturesMatch profile theme
     && profile.nixpkgs.config.allowUnfree;
 
@@ -271,6 +274,8 @@ let
   developerHome = synthetic.homeConfigurations.developer-only.config;
   profileToolsHome = synthetic.homeConfigurations.profile-tools-only.config;
   fidoHome = synthetic.homeConfigurations.yubikey-fido-only;
+  aiOnly = synthetic.homeConfigurations.ai-only;
+  gpgOnly = synthetic.homeConfigurations.gpg-only;
   hostWithTypo =
     (fixture.extendModules {
       modules = [ { den.hosts.x86_64-linux.typo.loadConfg = false; } ];
@@ -357,7 +362,9 @@ in
           den-conventions =
             assert testHost.networking.hostName == "override-hostname";
             assert desktopDisabled testHost;
-            assert homeDesktopMatches testHost.home-manager.users.desktopuser;
+            assert homeDesktopMatches "desktopuser" testHost.home-manager.users.desktopuser;
+            assert
+              testHost.home-manager.users.desktopuser.programs.firefox.profiles.desktopuser.name == "desktopuser";
             assert homeDesktopDisabled testHost.home-manager.users.testuser;
             assert desktopMatches hostOnly;
             assert homeDesktopDisabled hostOnly.home-manager.users.desktopuser;
@@ -392,6 +399,31 @@ in
             assert
               !(fidoHome.pkgs ? libsk-libfido2)
               || builtins.elem fidoHome.pkgs.libsk-libfido2 fidoHome.config.home.packages;
+            # `feltnerm.yubikey.enable` is the Den source of truth; the aspect
+            # sets it as an overridable default.
+            assert markbook.home-manager.users.mark.feltnerm.yubikey.enable;
+            # home-ai is selectable on its own: the AI plugins and keybindings
+            # follow the effective plugin flags without home-developer.
+            assert !aiOnly.config.feltnerm.developer.enable;
+            assert aiOnly.config.programs.nixvim.enable;
+            assert aiOnly.config.programs.nixvim.plugins.codecompanion.enable;
+            assert aiOnly.config.programs.nixvim.plugins.opencode.enable;
+            assert builtins.any (k: k.key == "<leader>at") aiOnly.config.programs.nixvim.keymaps;
+            assert builtins.any (k: k.key == "<leader>oa") aiOnly.config.programs.nixvim.keymaps;
+            assert !(aiOnly.config.home.sessionVariables ? CODE_HOME);
+            # Plain GPG keeps the agent and its login hooks.
+            assert gpgOnly.config.services.gpg-agent.enable;
+            assert lib.hasInfix "gpgconf --launch gpg-agent" gpgOnly.config.programs.zsh.loginExtra;
+            assert lib.hasInfix "gpgconf --launch gpg-agent" gpgOnly.config.programs.bash.profileExtra;
+            # PIV mode disables gpg-agent and omits its login hooks.
+            assert !markbook.home-manager.users.mark.services.gpg-agent.enable;
+            assert
+              !(lib.hasInfix "gpgconf --launch gpg-agent" markbook.home-manager.users.mark.programs.zsh.loginExtra);
+            assert
+              !(lib.hasInfix "gpgconf --launch gpg-agent" markbook.home-manager.users.mark.programs.bash.profileExtra);
+            # tmux helpers follow the tmux enable flag.
+            assert hasPackage "tmuxn" shellHome;
+            assert !(hasPackage "tmuxn" inlineHome);
             assert testHost.security.sudo.execWheelOnly && testHost.security.rtkit.enable;
             assert !testHost.services.openssh.enable && !testHost.boot.initrd.network.ssh.enable;
             assert testHost.environment.variables.DEN_HOST == "host-fallback";

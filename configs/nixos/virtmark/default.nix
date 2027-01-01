@@ -1,5 +1,4 @@
 {
-  pkgs,
   ...
 }:
 {
@@ -28,14 +27,5 @@
     services.cloud-init.enable = true;
 
     services.qemuGuest.enable = true;
-
-    environment.systemPackages = with pkgs; [
-      vim
-      git
-      tmux
-      htop
-      curl
-      wget
-    ];
   };
 }

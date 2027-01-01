@@ -38,8 +38,8 @@ let
   };
 
 in
-{
-  programs.tmux = lib.mkIf config.programs.tmux.enable {
+lib.mkIf config.programs.tmux.enable {
+  programs.tmux = {
     prefix = lib.mkDefault "C-a";
     keyMode = lib.mkDefault "vi";
     clock24 = lib.mkDefault true;
